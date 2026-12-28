@@ -112,7 +112,8 @@
     }
 
     body { background: #fff; color: #000; }
-    h1 { margin-bottom: 4px; }
+    h1 { margin-bottom: 4px; font-family: "Yu Mincho", "Hiragino Mincho ProN", "MS PMincho", serif; }
+    h2, h3 { font-family: "Yu Mincho", "Hiragino Mincho ProN", "MS PMincho", serif; }
     h2 { border-bottom: 2px solid #000; padding-bottom: 4px; margin-top: 40px; }
     .site-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
     .site-nav a { color: #0645ad; }
@@ -172,7 +173,6 @@
     <a href="#music">楽曲</a>
     <a href="#timeline">年表</a>
     <a href="#glossary">用語集</a>
-    <a href="#updates">更新履歴</a>
     <a href="#bbs-root">掲示板</a>
   </nav>
 
@@ -189,6 +189,7 @@
     <div id="daily-desc"></div>
     <div class="gacha-actions">
       <button type="button" class="btn" id="daily-copy">コピー</button>
+      <button type="button" class="btn" id="daily-voice">音声を聞く</button>
       <a class="btn" id="daily-share" href="https://twitter.com/intent/tweet" target="_blank" rel="noopener noreferrer">Xでシェア</a>
     </div>
   </div>
@@ -200,6 +201,7 @@
     <div class="gacha-actions">
       <button type="button" class="btn btn-primary" id="gacha-btn">ガチャを引く</button>
       <button type="button" class="btn" id="gacha-copy">コピー</button>
+      <button type="button" class="btn" id="gacha-voice">音声を聞く</button>
       <a class="btn" id="gacha-share" href="https://twitter.com/intent/tweet?text=%E9%87%8E%E7%8D%A3%E5%85%88%E8%BC%A9%E3%81%BE%E3%81%A8%E3%82%81%E3%82%B5%E3%82%A4%E3%83%88&amp;url=https%3A%2F%2Fyaju2026.github.io%2Fgithub.io%2F&amp;hashtags=%E9%87%8E%E7%8D%A3%E5%85%88%E8%BC%A9" target="_blank" rel="noopener noreferrer">Xでシェア</a>
     </div>
   </div>
@@ -367,14 +369,6 @@
     <a href="https://dic.pixiv.net/a/%E9%87%8E%E7%8D%A3%E5%85%88%E8%BC%A9" target="_blank" rel="noopener noreferrer">ピクシブ百科事典「野獣先輩」</a>
   </p>
 
-  <h2 id="updates">更新履歴</h2>
-  <ul>
-    <li><time>2026年12月28日</time> スマホ表示を最適化。</li>
-    <li><time>2026年12月28日</time> 今日の名言、お気に入り保存、用語集、更新履歴を追加。名言を15件追加し、掲示板に検索・新着バッジ・&gt;&gt;アンカーを追加。</li>
-    <li><time>2026年12月28日</time> 検索の該当なし表示、Xシェア改善、SEOメタ情報、掲示板スレッドURL対応を追加。</li>
-    <li><time>2026年12月28日</time> 名言ガチャ、名言クイズ、楽曲、年表、カウントダウンを追加し、デザインをシンプル化。</li>
-    <li><time>2026年12月28日</time> 掲示板のタイトル・作成者表示の不具合を修正。</li>
-  </ul>
 
   <!-- ▼▼ 掲示板機能（スプレッドシート＋GAS共有・テキスト専用） ▼▼ -->
   <section id="bbs-root" class="bbs-wrap">
@@ -725,6 +719,15 @@
         if (btn) { const o = btn.textContent; btn.textContent = "コピーしました！"; setTimeout(() => btn.textContent = o, 1500); }
       };
 
+      // 音声読み上げ
+      const speak = (text) => {
+        if (!("speechSynthesis" in window)) { alert("このブラウザは音声読み上げに対応していません。"); return; }
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "ja-JP"; u.rate = 0.95; u.pitch = 1.1;
+        speechSynthesis.speak(u);
+      };
+
       // 今日の名言（日付で決まるので全員同じ）
       const today = new Date();
       const seed = today.getFullYear() * 372 + (today.getMonth() + 1) * 31 + today.getDate();
@@ -750,6 +753,10 @@
       document.getElementById("gacha-copy").addEventListener("click", (e) => {
         if (current) copyText(current.text, e.currentTarget);
       });
+      document.getElementById("gacha-voice").addEventListener("click", () => {
+        if (current) speak(current.text);
+      });
+      document.getElementById("daily-voice").addEventListener("click", () => speak(daily.text));
 
       // 名言集: カテゴリ表示・コピーボタン・検索・絞り込み
       const items = [...document.querySelectorAll("#phrase-list li")];
@@ -779,6 +786,10 @@
           renderFav(); updateFavRate(); applyFilter();
         });
         li.appendChild(favBtn);
+        const voiceBtn = document.createElement("button");
+        voiceBtn.type = "button"; voiceBtn.className = "btn"; voiceBtn.textContent = "音声を聞く";
+        voiceBtn.addEventListener("click", () => speak(phrases[i].text));
+        li.appendChild(voiceBtn);
       });
       updateFavRate();
       let filter = "all";
