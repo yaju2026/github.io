@@ -193,30 +193,6 @@
   <!-- ▲▲ 掲示板機能ここまで ▲▲ -->
 
   <script>
-    function updateClock() {
-      const now = new Date();
-      const h24 = now.getHours();
-      const h12 = h24 % 12;
-      const m = now.getMinutes();
-      const s = now.getSeconds();
-
-      const hh = String(h24).padStart(2, "0");
-      const mm = String(m).padStart(2, "0");
-      const ss = String(s).padStart(2, "0");
-      document.getElementById("clock-time").textContent = `${hh}:${mm}:${ss}`;
-
-      let message = "";
-      if (h12 === 8 && m === 10) {
-        message = "やりますねぇ";
-      } else if (h12 === 11 && m === 45) {
-        message = "こ↑こ↓";
-      }
-      document.getElementById("clock-message").textContent = message;
-    }
-
-    updateClock();
-    setInterval(updateClock, 1000);
-
     (() => {
       const GAS_URL = "https://script.google.com/macros/s/AKfycbz3zaQD7I0Ss4NNVGMMCdXbJYb4xra33GlEL794-X2QP3NgCxzR0T-PCls-n4xAZAzoeQ/exec";
 
@@ -249,3 +225,182 @@
         try {
           return JSON.parse(text);
         } catch {
+          throw new Error(text || `HTTP ${res.status}`);
+        }
+      }
+
+      async function loadThreads() {
+        if (!GAS_URL || GAS_URL === "YOUR_GAS_WEB_APP_URL") {
+          threadListEl.innerHTML = '<div class="bbs-empty">GASのURLを設定すると全員で共有できます。</div>';
+          return;
+        }
+        threadListEl.innerHTML = '<div class="bbs-empty">読み込み中...</div>';
+        try {
+          const res = await fetch(GAS_URL, { redirect: "follow" });
+          const json = await res.json();
+          if (!json.ok) throw new Error();
+
+          const postsByThread = new Map();
+          (json.posts || []).forEach((p) => {
+            const key = String(p.thread_id);
+            if (!postsByThread.has(key)) postsByThread.set(key, []);
+            postsByThread.get(key).push(p);
+          });
+
+          threads = (json.threads || []).map((t) => ({
+            ...t,
+            posts: postsByThread.get(String(t.id)) || []
+          }));
+          renderThreads();
+        } catch {
+          threadListEl.innerHTML = '<div class="bbs-empty">スレッドの読み込みに失敗しました。</div>';
+        }
+      }
+
+      function renderThreads() {
+        if (!threads.length) {
+          threadListEl.innerHTML = '<div class="bbs-empty">まだスレッドがありません。上から作成してください。</div>';
+          return;
+        }
+        threadListEl.innerHTML = threads.map((t) => `
+          <div class="bbs-item">
+            <button type="button" class="bbs-item-btn" data-id="${escapeText(t.id)}">
+              ${escapeText(t.title)}（${t.posts.length}件）
+            </button>
+            <div class="bbs-meta">作成者: ${escapeText(t.author || "名無し")} / ${formatDate(t.created_at)}</div>
+          </div>
+        `).join("");
+
+        threadListEl.querySelectorAll(".bbs-item-btn").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            currentThreadId = btn.dataset.id;
+            listView.style.display = "none";
+            detailView.style.display = "block";
+            await renderPosts();
+          });
+        });
+      }
+
+      async function renderPosts() {
+        const thread = threads.find((t) => String(t.id) === String(currentThreadId));
+        if (!thread) return;
+        currentTitleEl.textContent = thread.title;
+        postListEl.innerHTML = '<div class="bbs-empty">読み込み中...</div>';
+
+        try {
+          const res = await fetch(`${GAS_URL}?threadId=${encodeURIComponent(currentThreadId)}`, { redirect: "follow" });
+          const json = await res.json();
+          const posts = json.posts || [];
+          thread.posts = posts;
+
+          if (!posts.length) {
+            postListEl.innerHTML = '<div class="bbs-empty">まだ書き込みがありません。</div>';
+            return;
+          }
+          postListEl.innerHTML = posts.map((p, idx) => `
+            <div class="bbs-item">
+              <div class="bbs-meta">${idx + 1}: ${escapeText(p.author || "名無し")} / ${formatDate(p.created_at)}</div>
+              <div class="bbs-body">${escapeText(p.body)}</div>
+            </div>
+          `).join("");
+        } catch {
+          postListEl.innerHTML = '<div class="bbs-empty">書き込みの読み込みに失敗しました。</div>';
+        }
+      }
+
+      document.getElementById("bbs-new-thread-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const titleInput = document.getElementById("bbs-thread-title");
+        const authorInput = document.getElementById("bbs-thread-author");
+        const title = titleInput.value.trim();
+        if (!title) return;
+
+        try {
+          const json = await callGasPost({
+            action: "createThread",
+            title,
+            author: authorInput.value.trim() || "名無し"
+          });
+          if (!json.ok) throw new Error();
+          titleInput.value = "";
+          await loadThreads();
+        } catch {
+          alert("スレッド作成に失敗しました。");
+        }
+      });
+
+      document.getElementById("bbs-back-btn").addEventListener("click", async () => {
+        currentThreadId = null;
+        detailView.style.display = "none";
+        listView.style.display = "block";
+        await loadThreads();
+      });
+
+      document.getElementById("bbs-new-post-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!currentThreadId) return;
+
+        const authorInput = document.getElementById("bbs-post-author");
+        const bodyInput = document.getElementById("bbs-post-body");
+        const body = bodyInput.value.trim();
+        if (!body) return;
+
+        try {
+          const json = await callGasPost({
+            action: "createPost",
+            threadId: currentThreadId,
+            author: authorInput.value.trim() || "名無し",
+            body
+          });
+          if (!json.ok) throw new Error();
+          bodyInput.value = "";
+          await renderPosts();
+        } catch {
+          alert("書き込みに失敗しました。");
+        }
+      });
+
+      loadThreads();
+    })();
+  </script>
+
+  <!-- 時計を掲示板と切り離して確実に動かす -->
+  <script>
+    (() => {
+      function startClock() {
+        const timeEl = document.getElementById("clock-time");
+        const msgEl = document.getElementById("clock-message");
+        if (!timeEl) return;
+
+        const render = () => {
+          const now = new Date();
+          const h24 = now.getHours();
+          const h12 = h24 % 12;
+          const m = now.getMinutes();
+          const s = now.getSeconds();
+
+          timeEl.textContent =
+            String(h24).padStart(2, "0") + ":" +
+            String(m).padStart(2, "0") + ":" +
+            String(s).padStart(2, "0");
+
+          if (msgEl) {
+            if (h12 === 8 && m === 10) msgEl.textContent = "やりますねぇ";
+            else if (h12 === 11 && m === 45) msgEl.textContent = "こ↑こ↓";
+            else msgEl.textContent = "";
+          }
+        };
+
+        render();
+        setInterval(render, 1000);
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", startClock);
+      } else {
+        startClock();
+      }
+    })();
+  </script>
+</body>
+</html>
