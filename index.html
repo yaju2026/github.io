@@ -1,4 +1,4 @@
-html_content = """<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
@@ -165,11 +165,10 @@ html_content = """<!DOCTYPE html>
     </li>
   </ul>
 
-  <!-- ▼▼ 掲示板機能（テキスト専用） ▼▼ -->
+  <!-- ▼▼ 掲示板機能（スプレッドシート＋GAS共有・テキスト専用） ▼▼ -->
   <section id="bbs-root" class="bbs-wrap">
     <h2>掲示板</h2>
 
-    <!-- スレッド一覧画面 -->
     <div id="bbs-list-view">
       <form id="bbs-new-thread-form" class="bbs-box">
         <input type="text" id="bbs-thread-title" placeholder="新しいスレッドのタイトル" maxlength="60" required>
@@ -179,7 +178,6 @@ html_content = """<!DOCTYPE html>
       <div id="bbs-thread-list" class="bbs-list"></div>
     </div>
 
-    <!-- スレッド詳細（書き込み）画面 -->
     <div id="bbs-detail-view" style="display:none;">
       <button type="button" id="bbs-back-btn" class="bbs-sub-btn">← スレッド一覧に戻る</button>
       <h3 id="bbs-current-title" class="bbs-subtitle"></h3>
@@ -220,19 +218,10 @@ html_content = """<!DOCTYPE html>
     setInterval(updateClock, 1000);
 
     (() => {
-      const STORAGE_KEY = "yaju_site_bbs_v1";
-      const loadData = () => {
-        try {
-          return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
-        } catch {
-          return [];
-        }
-      };
-      const saveData = (threads) => {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(threads));
-      };
+      // デプロイしたGASの「ウェブアプリのURL」をここに入れる
+      const GAS_URL = "YOUR_GAS_WEB_APP_URL";
 
-      let threads = loadData();
+      let threads = [];
       let currentThreadId = null;
 
       const listView = document.getElementById("bbs-list-view");
@@ -248,104 +237,150 @@ html_content = """<!DOCTYPE html>
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
 
-      const formatDate = (ts) => new Date(ts).toLocaleString("ja-JP");
+      const formatDate = (iso) => new Date(iso).toLocaleString("ja-JP");
 
-      const renderThreads = () => {
+      async function callGasPost(payload) {
+        const res = await fetch(GAS_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        return res.json();
+      }
+
+      async function loadThreads() {
+        if (!GAS_URL || GAS_URL === "YOUR_GAS_WEB_APP_URL") {
+          threadListEl.innerHTML = '<div class="bbs-empty">GASのURLを設定すると全員で共有できます。</div>';
+          return;
+        }
+        threadListEl.innerHTML = '<div class="bbs-empty">読み込み中...</div>';
+        try {
+          const res = await fetch(GAS_URL);
+          const json = await res.json();
+          if (!json.ok) throw new Error();
+
+          const postsByThread = new Map();
+          (json.posts || []).forEach((p) => {
+            const key = String(p.thread_id);
+            if (!postsByThread.has(key)) postsByThread.set(key, []);
+            postsByThread.get(key).push(p);
+          });
+
+          threads = (json.threads || []).map((t) => ({
+            ...t,
+            posts: postsByThread.get(String(t.id)) || []
+          }));
+          renderThreads();
+        } catch {
+          threadListEl.innerHTML = '<div class="bbs-empty">スレッドの読み込みに失敗しました。</div>';
+        }
+      }
+
+      function renderThreads() {
         if (!threads.length) {
           threadListEl.innerHTML = '<div class="bbs-empty">まだスレッドがありません。上から作成してください。</div>';
           return;
         }
         threadListEl.innerHTML = threads.map((t) => `
           <div class="bbs-item">
-            <button type="button" class="bbs-item-btn" data-id="${t.id}">
+            <button type="button" class="bbs-item-btn" data-id="${escapeText(t.id)}">
               ${escapeText(t.title)}（${t.posts.length}件）
             </button>
-            <div class="bbs-meta">作成者: ${escapeText(t.author || "名無し")} / ${formatDate(t.createdAt)}</div>
+            <div class="bbs-meta">作成者: ${escapeText(t.author || "名無し")} / ${formatDate(t.created_at)}</div>
           </div>
         `).join("");
 
         threadListEl.querySelectorAll(".bbs-item-btn").forEach((btn) => {
-          btn.addEventListener("click", () => {
+          btn.addEventListener("click", async () => {
             currentThreadId = btn.dataset.id;
             listView.style.display = "none";
             detailView.style.display = "block";
-            renderPosts();
+            await renderPosts();
           });
         });
-      };
+      }
 
-      const renderPosts = () => {
-        const thread = threads.find((t) => t.id === currentThreadId);
+      async function renderPosts() {
+        const thread = threads.find((t) => String(t.id) === String(currentThreadId));
         if (!thread) return;
         currentTitleEl.textContent = thread.title;
+        postListEl.innerHTML = '<div class="bbs-empty">読み込み中...</div>';
 
-        if (!thread.posts.length) {
-          postListEl.innerHTML = '<div class="bbs-empty">まだ書き込みがありません。</div>';
-          return;
+        try {
+          const res = await fetch(`${GAS_URL}?threadId=${encodeURIComponent(currentThreadId)}`);
+          const json = await res.json();
+          const posts = json.posts || [];
+          thread.posts = posts;
+
+          if (!posts.length) {
+            postListEl.innerHTML = '<div class="bbs-empty">まだ書き込みがありません。</div>';
+            return;
+          }
+          postListEl.innerHTML = posts.map((p, idx) => `
+            <div class="bbs-item">
+              <div class="bbs-meta">${idx + 1}: ${escapeText(p.author || "名無し")} / ${formatDate(p.created_at)}</div>
+              <div class="bbs-body">${escapeText(p.body)}</div>
+            </div>
+          `).join("");
+        } catch {
+          postListEl.innerHTML = '<div class="bbs-empty">書き込みの読み込みに失敗しました。</div>';
         }
-        postListEl.innerHTML = thread.posts.map((p, idx) => `
-          <div class="bbs-item">
-            <div class="bbs-meta">${idx + 1}: ${escapeText(p.author || "名無し")} / ${formatDate(p.createdAt)}</div>
-            <div class="bbs-body">${escapeText(p.body)}</div>
-          </div>
-        `).join("");
-      };
+      }
 
-      document.getElementById("bbs-new-thread-form").addEventListener("submit", (e) => {
+      document.getElementById("bbs-new-thread-form").addEventListener("submit", async (e) => {
         e.preventDefault();
         const titleInput = document.getElementById("bbs-thread-title");
         const authorInput = document.getElementById("bbs-thread-author");
         const title = titleInput.value.trim();
         if (!title) return;
 
-        threads.unshift({
-          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-          title,
-          author: authorInput.value.trim() || "名無し",
-          createdAt: Date.now(),
-          posts: []
-        });
-        saveData(threads);
-        titleInput.value = "";
-        renderThreads();
+        try {
+          const json = await callGasPost({
+            action: "createThread",
+            title,
+            author: authorInput.value.trim() || "名無し"
+          });
+          if (!json.ok) throw new Error();
+          titleInput.value = "";
+          await loadThreads();
+        } catch {
+          alert("スレッド作成に失敗しました。");
+        }
       });
 
-      document.getElementById("bbs-back-btn").addEventListener("click", () => {
+      document.getElementById("bbs-back-btn").addEventListener("click", async () => {
         currentThreadId = null;
         detailView.style.display = "none";
         listView.style.display = "block";
-        renderThreads();
+        await loadThreads();
       });
 
-      document.getElementById("bbs-new-post-form").addEventListener("submit", (e) => {
+      document.getElementById("bbs-new-post-form").addEventListener("submit", async (e) => {
         e.preventDefault();
-        const thread = threads.find((t) => t.id === currentThreadId);
-        if (!thread) return;
+        if (!currentThreadId) return;
 
         const authorInput = document.getElementById("bbs-post-author");
         const bodyInput = document.getElementById("bbs-post-body");
         const body = bodyInput.value.trim();
         if (!body) return;
 
-        thread.posts.push({
-          author: authorInput.value.trim() || "名無し",
-          body,
-          createdAt: Date.now()
-        });
-        saveData(threads);
-        bodyInput.value = "";
-        renderPosts();
+        try {
+          const json = await callGasPost({
+            action: "createPost",
+            threadId: currentThreadId,
+            author: authorInput.value.trim() || "名無し",
+            body
+          });
+          if (!json.ok) throw new Error();
+          bodyInput.value = "";
+          await renderPosts();
+        } catch {
+          alert("書き込みに失敗しました。");
+        }
       });
 
-      renderThreads();
+      loadThreads();
     })();
   </script>
 </body>
 </html>
-"""
-
-with open("index.html", "w", encoding="utf-8") as f:
-    f.write(html_content)
-
-print("Saved index.html successfully")
-
