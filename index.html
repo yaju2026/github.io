@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+html_content = """<!DOCTYPE html>
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
@@ -28,6 +28,79 @@
       color: #c62828;
       margin-top: 8px;
       min-height: 1.5em;
+    }
+
+    /* 掲示板機能（既存フォント・デザインは変更しません） */
+    .bbs-wrap {
+      font-family: inherit;
+      color: inherit;
+      margin: 32px 0;
+      box-sizing: border-box;
+    }
+    .bbs-wrap * {
+      font-family: inherit;
+      box-sizing: border-box;
+    }
+    .bbs-subtitle {
+      margin: 0 0 12px;
+    }
+    .bbs-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px;
+      margin-bottom: 16px;
+      border: 1px solid currentColor;
+      border-radius: 8px;
+    }
+    .bbs-box input,
+    .bbs-box textarea,
+    .bbs-box button,
+    .bbs-sub-btn {
+      padding: 8px 10px;
+      border: 1px solid currentColor;
+      border-radius: 6px;
+      background: transparent;
+      color: inherit;
+    }
+    .bbs-box button,
+    .bbs-sub-btn {
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .bbs-sub-btn {
+      margin-bottom: 12px;
+    }
+    .bbs-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .bbs-item {
+      padding: 12px;
+      border: 1px solid currentColor;
+      border-radius: 8px;
+    }
+    .bbs-item-btn {
+      all: unset;
+      cursor: pointer;
+      display: block;
+      width: 100%;
+      font-weight: bold;
+    }
+    .bbs-meta {
+      font-size: 0.85em;
+      opacity: 0.75;
+      margin-top: 4px;
+    }
+    .bbs-body {
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin-top: 6px;
+    }
+    .bbs-empty {
+      opacity: 0.7;
+      padding: 8px 0;
     }
   </style>
 </head>
@@ -92,6 +165,35 @@
     </li>
   </ul>
 
+  <!-- ▼▼ 掲示板機能（テキスト専用） ▼▼ -->
+  <section id="bbs-root" class="bbs-wrap">
+    <h2>掲示板</h2>
+
+    <!-- スレッド一覧画面 -->
+    <div id="bbs-list-view">
+      <form id="bbs-new-thread-form" class="bbs-box">
+        <input type="text" id="bbs-thread-title" placeholder="新しいスレッドのタイトル" maxlength="60" required>
+        <input type="text" id="bbs-thread-author" placeholder="名前（任意）" maxlength="20">
+        <button type="submit">スレッド作成</button>
+      </form>
+      <div id="bbs-thread-list" class="bbs-list"></div>
+    </div>
+
+    <!-- スレッド詳細（書き込み）画面 -->
+    <div id="bbs-detail-view" style="display:none;">
+      <button type="button" id="bbs-back-btn" class="bbs-sub-btn">← スレッド一覧に戻る</button>
+      <h3 id="bbs-current-title" class="bbs-subtitle"></h3>
+      <div id="bbs-post-list" class="bbs-list"></div>
+
+      <form id="bbs-new-post-form" class="bbs-box">
+        <input type="text" id="bbs-post-author" placeholder="名前（任意）" maxlength="20">
+        <textarea id="bbs-post-body" placeholder="メッセージを書く" rows="3" maxlength="500" required></textarea>
+        <button type="submit">書き込む</button>
+      </form>
+    </div>
+  </section>
+  <!-- ▲▲ 掲示板機能ここまで ▲▲ -->
+
   <script>
     function updateClock() {
       const now = new Date();
@@ -116,6 +218,134 @@
 
     updateClock();
     setInterval(updateClock, 1000);
+
+    (() => {
+      const STORAGE_KEY = "yaju_site_bbs_v1";
+      const loadData = () => {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+        } catch {
+          return [];
+        }
+      };
+      const saveData = (threads) => {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(threads));
+      };
+
+      let threads = loadData();
+      let currentThreadId = null;
+
+      const listView = document.getElementById("bbs-list-view");
+      const detailView = document.getElementById("bbs-detail-view");
+      const threadListEl = document.getElementById("bbs-thread-list");
+      const postListEl = document.getElementById("bbs-post-list");
+      const currentTitleEl = document.getElementById("bbs-current-title");
+
+      const escapeText = (str) => String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+
+      const formatDate = (ts) => new Date(ts).toLocaleString("ja-JP");
+
+      const renderThreads = () => {
+        if (!threads.length) {
+          threadListEl.innerHTML = '<div class="bbs-empty">まだスレッドがありません。上から作成してください。</div>';
+          return;
+        }
+        threadListEl.innerHTML = threads.map((t) => `
+          <div class="bbs-item">
+            <button type="button" class="bbs-item-btn" data-id="${t.id}">
+              ${escapeText(t.title)}（${t.posts.length}件）
+            </button>
+            <div class="bbs-meta">作成者: ${escapeText(t.author || "名無し")} / ${formatDate(t.createdAt)}</div>
+          </div>
+        `).join("");
+
+        threadListEl.querySelectorAll(".bbs-item-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            currentThreadId = btn.dataset.id;
+            listView.style.display = "none";
+            detailView.style.display = "block";
+            renderPosts();
+          });
+        });
+      };
+
+      const renderPosts = () => {
+        const thread = threads.find((t) => t.id === currentThreadId);
+        if (!thread) return;
+        currentTitleEl.textContent = thread.title;
+
+        if (!thread.posts.length) {
+          postListEl.innerHTML = '<div class="bbs-empty">まだ書き込みがありません。</div>';
+          return;
+        }
+        postListEl.innerHTML = thread.posts.map((p, idx) => `
+          <div class="bbs-item">
+            <div class="bbs-meta">${idx + 1}: ${escapeText(p.author || "名無し")} / ${formatDate(p.createdAt)}</div>
+            <div class="bbs-body">${escapeText(p.body)}</div>
+          </div>
+        `).join("");
+      };
+
+      document.getElementById("bbs-new-thread-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const titleInput = document.getElementById("bbs-thread-title");
+        const authorInput = document.getElementById("bbs-thread-author");
+        const title = titleInput.value.trim();
+        if (!title) return;
+
+        threads.unshift({
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          title,
+          author: authorInput.value.trim() || "名無し",
+          createdAt: Date.now(),
+          posts: []
+        });
+        saveData(threads);
+        titleInput.value = "";
+        renderThreads();
+      });
+
+      document.getElementById("bbs-back-btn").addEventListener("click", () => {
+        currentThreadId = null;
+        detailView.style.display = "none";
+        listView.style.display = "block";
+        renderThreads();
+      });
+
+      document.getElementById("bbs-new-post-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const thread = threads.find((t) => t.id === currentThreadId);
+        if (!thread) return;
+
+        const authorInput = document.getElementById("bbs-post-author");
+        const bodyInput = document.getElementById("bbs-post-body");
+        const body = bodyInput.value.trim();
+        if (!body) return;
+
+        thread.posts.push({
+          author: authorInput.value.trim() || "名無し",
+          body,
+          createdAt: Date.now()
+        });
+        saveData(threads);
+        bodyInput.value = "";
+        renderPosts();
+      });
+
+      renderThreads();
+    })();
   </script>
 </body>
 </html>
+"""
+
+with open("index.html", "w", encoding="utf-8") as f:
+    f.write(html_content)
+
+print("Saved index.html successfully")
+
