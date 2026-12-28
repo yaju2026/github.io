@@ -435,7 +435,7 @@
   <ol id="poll-ranking"><li>読み込み中...</li></ol>
 
   <h2 id="glossary">用語集・関連リンク</h2>
-  <dl>
+  <dl id="glossary-list">
     <dt><strong>114514</strong></dt>
     <dd>「いいよ、来いよ！」の語呂合わせ。11時45分14秒も定番の時刻です。</dd>
     <dt><strong>810</strong></dt>
@@ -452,7 +452,44 @@
     <dd>野獣先輩が登場する作品で、数々の語録の元ネタです。</dd>
     <dt><strong>淫夢語録</strong></dt>
     <dd>作品由来のフレーズを集めた呼び方です。このサイトの名言集もその一種です。</dd>
+    <dt><strong>KMR</strong></dt>
+    <dd>木村を子音で表した表記です。</dd>
+    <dt><strong>遠野</strong></dt>
+    <dd>淫夢ファミリーの主要人物の一人です。</dd>
+    <dt><strong>DB</strong></dt>
+    <dd>淫夢ファミリーの主要人物の一人です。</dd>
+    <dt><strong>HTN</strong></dt>
+    <dd>淫夢ファミリーの主要人物の一人です。</dd>
+    <dt><strong>TNOK</strong></dt>
+    <dd>淫夢ファミリーの主要人物の一人です。</dd>
+    <dt><strong>DRVS（黒いの）</strong></dt>
+    <dd>淫夢ファミリーの主要人物の一人です。</dd>
+    <dt><strong>NSOK</strong></dt>
+    <dd>淫夢ファミリーの主要人物の一人です。</dd>
+    <dt><strong>SBR（白いの）</strong></dt>
+    <dd>淫夢ファミリーの主要人物の一人です。</dd>
+    <dt><strong>GO</strong></dt>
+    <dd>淫夢ファミリーの主要人物の一人です。</dd>
+    <dt><strong>MUR（大先輩）</strong></dt>
+    <dd>野獣大先輩とも呼ばれる人物です。</dd>
+    <dt><strong>KBTIT</strong></dt>
+    <dd>淫夢ファミリーの主要人物の一人です。</dd>
+    <dt><strong>平野源五郎</strong></dt>
+    <dd>野獣ランナーのラスボスとして登場する人物です。</dd>
+    <dt><strong>伝説の家</strong></dt>
+    <dd>野獣先輩の家として知られる場所です。</dd>
+    <dt><strong>屋上</strong></dt>
+    <dd>「まずうちさぁ、屋上……あんだけど、焼いてかない？」で知られる場所です。</dd>
+    <dt><strong>アイスティー</strong></dt>
+    <dd>「アイスティーしかなかったけど、いいかな？」で知られる飲み物です。</dd>
+    <dt><strong>おうどん</strong></dt>
+    <dd>「そんなことよりおうどん食べたい」で知られる食べ物です。</dd>
+    <dt><strong>淫夢ファミリー</strong></dt>
+    <dd>真夏の夜の淫夢の登場人物たちの総称です。</dd>
+    <dt><strong>野獣の日</strong></dt>
+    <dd>8月10日のことです。</dd>
   </dl>
+  <button type="button" class="btn" id="glossary-toggle">もっと表示</button>
   <p>関連リンク：
     <a href="https://dic.nicovideo.jp/t/a/%E9%87%8E%E7%8D%A3%E5%85%88%E8%BC%A9" target="_blank" rel="noopener noreferrer">ニコニコ大百科「野獣先輩」</a> /
     <a href="https://dic.pixiv.net/a/%E9%87%8E%E7%8D%A3%E5%85%88%E8%BC%A9" target="_blank" rel="noopener noreferrer">ピクシブ百科事典「野獣先輩」</a>
@@ -935,6 +972,32 @@
             el.textContent = "";
           }
         }).catch(() => { el.textContent = ""; });
+      })();
+
+
+      // 用語集もっと表示/閉じる
+      (() => {
+        const list = document.getElementById("glossary-list");
+        const btn = document.getElementById("glossary-toggle");
+        if (!list || !btn) return;
+        const items = [...list.querySelectorAll("dt")];
+        const total = items.length;
+        const LIMIT = 8;
+        let expanded = false;
+        const render = () => {
+          items.forEach((dt, i) => {
+            const hide = !expanded && i >= LIMIT;
+            dt.style.display = hide ? "none" : "";
+            if (dt.nextElementSibling) dt.nextElementSibling.style.display = hide ? "none" : "";
+          });
+          btn.textContent = expanded ? "閉じる" : "もっと表示（全" + total + "件）";
+        };
+        btn.addEventListener("click", () => {
+          expanded = !expanded;
+          render();
+          if (!expanded) document.getElementById("glossary").scrollIntoView({ behavior: "smooth" });
+        });
+        render();
       })();
 
       // 名言投票ランキング
