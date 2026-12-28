@@ -1121,6 +1121,7 @@
       let score = 0, speed = 5, frame = 0, milestone = 0;
       let playerY = 0, vy = 0, ducking = false;
       let obstacles = [], banner = "", bannerUntil = 0, pendingChar = null;
+      let nextSpawn = 60, homeMode = false, bossCleared = false;
       const groundY = 125;
       let best = 0;
       try { best = Number(localStorage.getItem("yaju-dino-best") || 0); } catch {}
@@ -1128,6 +1129,7 @@
       const reset = () => {
         score = 0; speed = 5; frame = 0; milestone = 0;
         playerY = 0; vy = 0; obstacles = []; banner = ""; pendingChar = null;
+        nextSpawn = 40 + Math.random() * 60; homeMode = false; bossCleared = false;
         gameOver = false;
       };
       const jump = () => {
@@ -1145,8 +1147,8 @@
       const drawPlayer = () => {
         const x = 50, h = ducking && playerY === 0 ? 18 : 34, w = ducking && playerY === 0 ? 40 : 26;
         const y = groundY - h - playerY;
-        ctx.fillStyle = "#333";
-        ctx.fillRect(x, y, w, h); // 体
+        ctx.fillStyle = "rgba(51,51,51,0.55)";
+        ctx.fillRect(x, y, w, h); // 体（半透明）
         ctx.fillRect(x + w - 4, y - 10, 16, 14); // 頭
         ctx.fillStyle = "#fff";
         ctx.fillRect(x + w + 6, y - 6, 4, 4); // 目
@@ -1159,6 +1161,19 @@
       };
       const draw = () => {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (homeMode) {
+          ctx.fillStyle = "rgba(255,193,7,0.18)";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = "#8d6e63";
+          ctx.fillRect(500, 55, 110, 78);
+          ctx.beginPath(); ctx.moveTo(490, 58); ctx.lineTo(555, 18); ctx.lineTo(620, 58); ctx.closePath();
+          ctx.fillStyle = "#c62828"; ctx.fill();
+          ctx.fillStyle = "#fff";
+          ctx.fillRect(540, 92, 30, 41);
+          ctx.fillStyle = "#333";
+          ctx.font = "bold 15px sans-serif";
+          ctx.fillText("伝説の家", 522, 50);
+        }
         ctx.strokeStyle = "#333";
         ctx.beginPath(); ctx.moveTo(0, groundY + 8); ctx.lineTo(canvas.width, groundY + 8); ctx.stroke();
         ctx.fillStyle = "#333";
@@ -1170,9 +1185,9 @@
         }
         obstacles.forEach((o) => {
           if (o.label) {
+            ctx.fillStyle = o.boss ? "rgba(198,40,40,0.12)" : "rgba(51,51,51,0.08)";
+            ctx.fillRect(o.x, groundY + 8 - o.h, o.w, o.h);
             ctx.fillStyle = o.boss ? "#c62828" : "#333";
-            ctx.strokeStyle = o.boss ? "#c62828" : "#333";
-            ctx.strokeRect(o.x, groundY + 8 - o.h, o.w, o.h);
             ctx.font = "bold " + (o.boss ? 18 : 15) + "px sans-serif";
             if (o.vertical || o.boss) {
               // 縦書き
@@ -1228,11 +1243,28 @@
               w: c.boss ? 90 : (c.vertical ? 34 : Math.max(44, len * 16 + 10)),
               h: c.boss ? 95 : (c.vertical ? Math.min(105, len * 18 + 14) : 42)
             });
-          } else if (frame % Math.max(55, 95 - Math.floor(score / 100) * 5) === 0 && Math.random() < 0.85) {
-            obstacles.push({ x: canvas.width + 20, w: 14 + Math.random() * 10, h: 28 + Math.random() * 22 });
+          } else if (frame >= nextSpawn) {
+            const kind = Math.random();
+            if (kind < 0.25) {
+              // 二連サボテン
+              obstacles.push({ x: canvas.width + 20, w: 14, h: 30 + Math.random() * 14 });
+              obstacles.push({ x: canvas.width + 52, w: 14, h: 30 + Math.random() * 14 });
+            } else if (kind < 0.45) {
+              // 高いサボテン
+              obstacles.push({ x: canvas.width + 20, w: 16 + Math.random() * 8, h: 48 + Math.random() * 14 });
+            } else {
+              obstacles.push({ x: canvas.width + 20, w: 12 + Math.random() * 14, h: 24 + Math.random() * 26 });
+            }
+            nextSpawn = frame + Math.max(42, 95 - Math.floor(score / 100) * 4) * (0.65 + Math.random() * 0.9);
           }
           obstacles.forEach((o) => o.x -= speed);
-          obstacles = obstacles.filter((o) => o.x > -40);
+          if (!bossCleared && obstacles.some((o) => o.boss && o.x + o.w < 50)) {
+            bossCleared = true; homeMode = true;
+            banner = "ラスボス撃破！伝説の家に到着！";
+            bannerUntil = frame + 300;
+            info.textContent = "平野源五郎を越えた！ここが伝説の家だ。";
+          }
+          obstacles = obstacles.filter((o) => o.x > -140);
           const px = 50, pw = ducking && playerY === 0 ? 40 : 26, ph = ducking && playerY === 0 ? 18 : 34;
           const py = groundY - ph - playerY;
           const hit = obstacles.some((o) => px + pw > o.x && px < o.x + o.w && py + ph > groundY + 8 - o.h);
