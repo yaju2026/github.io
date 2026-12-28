@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#ffffff"/>
+  <rect x="40" y="40" width="1120" height="550" fill="none" stroke="#b71c1c" stroke-width="4"/>
+  <rect x="52" y="52" width="1096" height="526" fill="none" stroke="#1a1a1a" stroke-width="2"/>
+  <text x="70" y="95" font-family="'Yu Mincho','Hiragino Mincho ProN',serif" font-size="26" fill="#b71c1c" letter-spacing="3">114514</text>
+  <text x="1130" y="545" text-anchor="end" font-family="'Yu Mincho','Hiragino Mincho ProN',serif" font-size="26" fill="#b71c1c" letter-spacing="3">810</text>
+  <text x="1050" y="110" text-anchor="end" font-family="'Yu Mincho','Hiragino Mincho ProN',serif" font-size="20" fill="#1a1a1a">やりますねぇ！</text>
+  <text x="80" y="500" font-family="'Yu Mincho','Hiragino Mincho ProN',serif" font-size="20" fill="#1a1a1a">いいよ！来いよ！</text>
+  <text x="600" y="310" text-anchor="middle" font-family="'Yu Mincho','Hiragino Mincho ProN','MS PMincho',serif" font-size="104" font-weight="bold" fill="#1a1a1a">野獣先輩まとめ</text>
+  <text x="600" y="405" text-anchor="middle" font-family="'Yu Mincho','Hiragino Mincho ProN',serif" font-size="32" fill="#5a5a5a" letter-spacing="2">名言集・クイズ・掲示板（ベータ版）</text>
+  <rect x="450" y="455" width="300" height="6" fill="#b71c1c"/>
+  <text x="600" y="565" text-anchor="middle" font-family="sans-serif" font-size="18" fill="#1a1a1a">Made in January</text>
+</svg>
