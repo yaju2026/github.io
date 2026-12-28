@@ -190,6 +190,7 @@
     <div id="clock-message"></div>
     <div class="clock-countdown" id="countdown-114514"></div>
     <div class="clock-countdown" id="countdown-810"></div>
+    <div id="daily-event" style="margin-top:10px;font-weight:bold;"></div>
     <div style="margin-top:16px;">
       <div><strong>野獣ランナー</strong>（スペースキー / クリック / タップでジャンプ、↓でしゃがむ）</div>
       <canvas id="dino-canvas" width="640" height="150" style="width:100%;max-width:640px;border:1px solid #999;background:#fff;touch-action:manipulation;"></canvas>
@@ -884,6 +885,35 @@
         }
         if (btn) { const o = btn.textContent; btn.textContent = "コピーしました！"; setTimeout(() => btn.textContent = o, 1500); }
       };
+
+
+      // 今日は何の日
+      (() => {
+        const el = document.getElementById("daily-event");
+        if (!el) return;
+        const now = new Date();
+        const m = now.getMonth() + 1, d = now.getDate();
+        const events = {
+          "1-1": "今日は元日だゾ。今年もやりますねぇ！",
+          "2-14": "今日はバレンタインだゾ。お前のことが好きだったんだよ！",
+          "3-14": "今日はホワイトデーだゾ。お返しやりますねぇ！",
+          "4-1": "今日はエイプリルフールだゾ。これもうわかんねぇな",
+          "7-20": "今日は原作の発売日だゾ。伝説の始まりやりますねぇ！",
+          "8-10": "今日は野獣の日だゾ。パーティーやりますねぇ！",
+          "10-31": "今日はハロウィンだゾ。ブッチッパ！",
+          "12-24": "今日はクリスマスイブだゾ。じゃけん夜行きましょうね～",
+          "12-25": "今日はクリスマスだゾ。パーティーやりますねぇ！",
+          "12-31": "今日は大晦日だゾ。今年もやりますねぇ！"
+        };
+        let msg = events[m + "-" + d];
+        if (!msg && d === 29) msg = "今日は肉の日だゾ。パーティーやりますねぇ";
+        if (!msg && d === 10) msg = "今日は810の日だゾ。やりますねぇ！";
+        if (!msg) {
+          const dow = ["日曜", "月曜", "火曜", "水曜", "木曜", "金曜", "土曜"][now.getDay()];
+          msg = "今日は" + dow + "だゾ。やりますねぇ！";
+        }
+        el.textContent = msg;
+      })();
 
       // 名言投票ランキング
       async function loadPoll() {
