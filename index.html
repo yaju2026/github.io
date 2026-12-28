@@ -2,34 +2,120 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>野獣先輩まとめ・名言集</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      max-width: 720px;
+      margin: 24px auto;
+      padding: 0 16px;
+      line-height: 1.7;
+    }
+    #clock-box {
+      padding: 16px;
+      border: 2px solid #333;
+      border-radius: 8px;
+      margin: 16px 0 24px;
+    }
+    #clock-time {
+      font-size: 28px;
+      font-weight: bold;
+    }
+    #clock-message {
+      font-size: 24px;
+      font-weight: bold;
+      color: #c62828;
+      margin-top: 8px;
+      min-height: 1.5em;
+    }
+  </style>
 </head>
 <body>
   <h1>野獣先輩まとめサイト</h1>
-  <p>ネットミームとしてよく引用されるフレーズをテキスト中心でまとめています。</p>
+  <p>定番フレーズや関連楽曲の情報、リアルタイム時報をまとめています。</p>
+
+  <section id="clock-box">
+    <div>現在時刻：<span id="clock-time">--:--:--</span></div>
+    <div id="clock-message"></div>
+  </section>
 
   <h2>定番フレーズ・名言集</h2>
   <ul>
     <li>
+      <strong>「ブッチッパ！」</strong>
+      <p>勢いよく飛び出す場面や、ゲームで一気に押し切るときの掛け声として使われます。</p>
+    </li>
+    <li>
       <strong>「いいよ！来いよ！」</strong>
-      <p>誘いを受けるときや、ゲームで対戦相手を煽るときの定番ツッコミとして定着しています。</p>
+      <p>誘いを受けるときや、対戦相手を煽るときの定番ツッコミです。</p>
     </li>
     <li>
       <strong>「やりますねぇ！」</strong>
-      <p>相手のうまいプレイや意外な行動を褒めるときに使いやすい一言です。</p>
+      <p>うまいプレイや意外な行動を褒めるときに使いやすい一言です。</p>
+    </li>
+    <li>
+      <strong>「こ↑こ↓」</strong>
+      <p>場所やタイミングを指し示すときに独特の抑揚で引用されるフレーズです。</p>
     </li>
     <li>
       <strong>「まずうちさぁ、屋上……あんだけど、焼いてかない？」</strong>
-      <p>日常の誘い文句のパロディとして、バーベキューや雑談の場面でよく引用されます。</p>
+      <p>日常の誘い文句のパロディとして、雑談の場面でよく使われます。</p>
     </li>
     <li>
       <strong>「おまたせ！」</strong>
-      <p>配信の開始や合流した瞬間のあいさつ代わりに使われる短いフレーズです。</p>
+      <p>配信の開始や合流した瞬間のあいさつ代わりに使われる短い一言です。</p>
     </li>
     <li>
       <strong>「そうだよ（便乗）」</strong>
       <p>誰かの意見に軽く乗っかりたいときの相づちとして広まっています。</p>
     </li>
   </ul>
+
+  <h2>関連楽曲・歌詞リンク</h2>
+  <ul>
+    <li>
+      <strong>INMU KING（やじゅまん / YAJU-MC）</strong>
+      <p>
+        2026年8月公開のミーム楽曲です。歌詞全文は
+        <a href="https://genius.com/Yajuman-and-yaju-mc-inmu-king-lyrics" target="_blank" rel="noopener noreferrer">Genius の INMU KING 歌詞ページ</a>
+        で確認できます。
+      </p>
+    </li>
+    <li>
+      <strong>YAJU&amp;U（ライララ / 作詞・作曲：モチモチ）</strong>
+      <p>
+        2025年3月リリースの楽曲です。歌詞全文は
+        <a href="https://linkco.re" target="_blank" rel="noopener noreferrer">TuneCore Japan の YAJU&amp;U 歌詞ページ</a>
+        で確認できます。
+      </p>
+    </li>
+  </ul>
+
+  <script>
+    function updateClock() {
+      const now = new Date();
+      const h24 = now.getHours();
+      const h12 = h24 % 12;
+      const m = now.getMinutes();
+      const s = now.getSeconds();
+
+      const hh = String(h24).padStart(2, "0");
+      const mm = String(m).padStart(2, "0");
+      const ss = String(s).padStart(2, "0");
+      document.getElementById("clock-time").textContent = `${hh}:${mm}:${ss}`;
+
+      let message = "";
+      if (h12 === 8 && m === 10) {
+        message = "やりますねぇ";
+      } else if (h12 === 11 && m === 45) {
+        message = "こ↑こ↓";
+      }
+      document.getElementById("clock-message").textContent = message;
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+  </script>
 </body>
 </html>
