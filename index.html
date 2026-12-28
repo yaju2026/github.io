@@ -212,7 +212,10 @@
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
 
-      const formatDate = (iso) => new Date(iso).toLocaleString("ja-JP");
+      const formatDate = (iso) => {
+        const d = new Date(iso);
+        return Number.isNaN(d.getTime()) ? "日時不明" : d.toLocaleString("ja-JP");
+      };
 
       async function callGasPost(payload) {
         const res = await fetch(GAS_URL, {
@@ -247,10 +250,14 @@
             postsByThread.get(key).push(p);
           });
 
-          threads = (json.threads || []).map((t) => ({
-            ...t,
-            posts: postsByThread.get(String(t.id)) || []
-          }));
+          threads = (json.threads || [])
+            .filter((t) => t && t.id && t.id !== "id" && (t.title || t.post))
+            .map((t) => ({
+              ...t,
+              title: String(t.title || t.post || "（無題）"),
+              author: t.author || t[""] || "",
+              posts: postsByThread.get(String(t.id)) || []
+            }));
           renderThreads();
         } catch {
           threadListEl.innerHTML = '<div class="bbs-empty">スレッドの読み込みに失敗しました。</div>';
