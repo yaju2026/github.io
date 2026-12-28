@@ -321,7 +321,40 @@
       <strong>「おかのした」</strong>
       <p>仕事を任されたときの了解の返事です。</p>
     </li>
+    <li data-category="日常">
+      <strong>「24歳です。学生です」</strong>
+      <p>自己紹介のパロディとして使われる定番の一言です。</p>
+    </li>
+    <li data-category="日常">
+      <strong>「アイスティーしかなかったけど、いいかな？」</strong>
+      <p>飲み物を出すときの気遣いの一言です。</p>
+    </li>
+    <li data-category="煽り">
+      <strong>「まずいですよ！」</strong>
+      <p>ピンチのときに慌てて言う一言です。</p>
+    </li>
+    <li data-category="煽り">
+      <strong>「おい、やめろよ」</strong>
+      <p>相手の行動を止めたいときの制止の言葉です。</p>
+    </li>
+    <li data-category="日常">
+      <strong>「そんなことよりおうどん食べたい」</strong>
+      <p>話を切り替えて食事に誘うときの一言です。</p>
+    </li>
+    <li data-category="日常">
+      <strong>「ビール！ビール！」</strong>
+      <p>飲み物を催促するときの掛け声です。</p>
+    </li>
+    <li data-category="日常">
+      <strong>「見てる？見てる？」</strong>
+      <p>相手が注目しているか確認するときに使います。</p>
+    </li>
+    <li data-category="日常">
+      <strong>「たまげたなぁ」</strong>
+      <p>驚いたときの素朴な感嘆です。</p>
+    </li>
   </ul>
+  <p><button type="button" class="btn" id="phrase-toggle">もっと表示</button></p>
 
 
   <h2 id="quiz">名言クイズ</h2>
@@ -806,7 +839,15 @@
         { text: "ホラホラホラホラ", desc: "相手に何かを強いたり急かしたりするときに使います。", cat: "煽り" },
         { text: "王道を征く", desc: "堂々と王道を行く姿勢を表す、格好いい言い回しです。", cat: "褒め" },
         { text: "あーソレいいよ", desc: "賛辞を贈るときの軽い肯定です。", cat: "褒め" },
-        { text: "おかのした", desc: "仕事を任されたときの了解の返事です。", cat: "挨拶" }
+        { text: "おかのした", desc: "仕事を任されたときの了解の返事です。", cat: "挨拶" },
+        { text: "24歳です。学生です", desc: "自己紹介のパロディとして使われる定番の一言です。", cat: "日常" },
+        { text: "アイスティーしかなかったけど、いいかな？", desc: "飲み物を出すときの気遣いの一言です。", cat: "日常" },
+        { text: "まずいですよ！", desc: "ピンチのときに慌てて言う一言です。", cat: "煽り" },
+        { text: "おい、やめろよ", desc: "相手の行動を止めたいときの制止の言葉です。", cat: "煽り" },
+        { text: "そんなことよりおうどん食べたい", desc: "話を切り替えて食事に誘うときの一言です。", cat: "日常" },
+        { text: "ビール！ビール！", desc: "飲み物を催促するときの掛け声です。", cat: "日常" },
+        { text: "見てる？見てる？", desc: "相手が注目しているか確認するときに使います。", cat: "日常" },
+        { text: "たまげたなぁ", desc: "驚いたときの素朴な感嘆です。", cat: "日常" }
       ];
       const copyText = async (text, btn) => {
         try { await navigator.clipboard.writeText(text); }
@@ -928,15 +969,24 @@
       });
       updateFavRate();
       let filter = "all";
+      let expanded = false;
+      const PHRASE_LIMIT = 10;
       const applyFilter = () => {
         const q = document.getElementById("phrase-search").value.trim();
         let shown = 0;
+        let matched = 0;
         items.forEach((li, i) => {
           const okCat = filter === "all" || (filter === "fav" ? favorites.includes(phrases[i].text) : li.dataset.category === filter);
           const okQ = !q || li.textContent.includes(q);
-          li.style.display = okCat && okQ ? "" : "none";
-          if (okCat && okQ) shown++;
+          const ok = okCat && okQ;
+          if (ok) matched++;
+          const withinLimit = expanded || q || filter !== "all" || matched <= PHRASE_LIMIT;
+          li.style.display = ok && withinLimit ? "" : "none";
+          if (ok && withinLimit) shown++;
         });
+        const toggleBtn = document.getElementById("phrase-toggle");
+        toggleBtn.style.display = (!q && filter === "all" && matched > PHRASE_LIMIT) ? "" : "none";
+        toggleBtn.textContent = expanded ? "閉じる" : "もっと表示（全" + matched + "件）";
         document.getElementById("phrase-count").textContent = shown + "件表示中";
         document.getElementById("phrase-none").style.display = shown ? "none" : "";
       };
@@ -946,6 +996,7 @@
         document.querySelectorAll("[data-filter]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.filter === "all")));
         applyFilter();
       });
+      document.getElementById("phrase-toggle").addEventListener("click", () => { expanded = !expanded; applyFilter(); if (!expanded) document.getElementById("phrases").scrollIntoView({ behavior: "smooth" }); });
       applyFilter();
       document.getElementById("phrase-search").addEventListener("input", applyFilter);
       document.querySelectorAll("[data-filter]").forEach((btn) => {
