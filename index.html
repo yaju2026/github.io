@@ -169,7 +169,6 @@
     <a href="#gacha">名言ガチャ</a>
     <a href="#phrases">名言集</a>
     <a href="#quiz">クイズ</a>
-    <a href="#typing">タイピング</a>
     <a href="#music">楽曲</a>
     <a href="#timeline">年表</a>
     <a href="#glossary">用語集</a>
@@ -182,7 +181,6 @@
     <div id="clock-message"></div>
     <div class="clock-countdown" id="countdown-114514"></div>
     <div class="clock-countdown" id="countdown-810"></div>
-    <p><button type="button" class="btn" id="notify-btn">時報通知をオンにする</button></p>
   </section>
 
   <h2 id="daily">今日の名言</h2>
@@ -318,17 +316,7 @@
   <div class="quiz-box">
     <div id="quiz-body">フレーズの使いどころを当てよう。全5問です。</div>
     <div class="quiz-choices" id="quiz-choices"></div>
-    <p id="quiz-progress"></p>
-    <p><button type="button" class="btn btn-primary" id="quiz-start">クイズを始める</button>
-    <a class="btn" id="quiz-share" href="https://twitter.com/intent/tweet" target="_blank" rel="noopener noreferrer" style="display:none;">結果をXでシェア</a></p>
-  </div>
-
-  <h2 id="typing">名言タイピング</h2>
-  <div class="quiz-box">
-    <div id="typing-body">60秒で何個の名言を打てるか挑戦しよう。</div>
-    <div id="typing-target" style="font-size:24px;font-weight:bold;margin:12px 0;"></div>
-    <input type="text" id="typing-input" placeholder="ここに入力" aria-label="タイピング入力" style="width:100%;box-sizing:border-box;padding:8px 10px;" disabled>
-    <p><button type="button" class="btn btn-primary" id="typing-start">タイピングを始める</button></p>
+    <p><button type="button" class="btn btn-primary" id="quiz-start">クイズを始める</button></p>
   </div>
 
   <h2 id="music">関連楽曲・歌詞リンク</h2>
@@ -381,7 +369,7 @@
 
   <h2 id="updates">更新履歴</h2>
   <ul>
-    <li><time>2026年12月28日</time> 名言タイピング、クイズの進捗・結果シェア、時報通知、スマホ表示最適化を追加。</li>
+    <li><time>2026年12月28日</time> スマホ表示を最適化。</li>
     <li><time>2026年12月28日</time> 今日の名言、お気に入り保存、用語集、更新履歴を追加。名言を15件追加し、掲示板に検索・新着バッジ・&gt;&gt;アンカーを追加。</li>
     <li><time>2026年12月28日</time> 検索の該当なし表示、Xシェア改善、SEOメタ情報、掲示板スレッドURL対応を追加。</li>
     <li><time>2026年12月28日</time> 名言ガチャ、名言クイズ、楽曲、年表、カウントダウンを追加し、デザインをシンプル化。</li>
@@ -832,16 +820,11 @@
         if (qIndex >= quiz.length) {
           const rank = score === 5 ? "野獣先輩" : score >= 4 ? "先輩" : score >= 2 ? "後輩" : "新人";
           quizBody.textContent = "結果：" + score + " / " + quiz.length + " 正解！ランクは「" + rank + "」です。";
-          document.getElementById("quiz-progress").textContent = "";
-          const share = document.getElementById("quiz-share");
-          share.href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent("名言クイズで" + score + "/" + quiz.length + "正解、ランクは「" + rank + "」でした！") + "&url=" + encodeURIComponent("https://yaju2026.github.io/github.io/") + "&hashtags=" + encodeURIComponent("野獣先輩");
-          share.style.display = "";
           quizChoices.innerHTML = "";
           quizStart.textContent = "もう一度挑戦";
           quizStart.style.display = "";
           return;
         }
-        document.getElementById("quiz-progress").textContent = "第" + (qIndex + 1) + "問 / 全" + quiz.length + "問（現在" + score + "正解）";
         const q = quiz[qIndex];
         quizBody.textContent = "第" + (qIndex + 1) + "問：「" + q.text + "」はどんな場面で使う？";
         quizChoices.innerHTML = "";
@@ -868,83 +851,10 @@
           choices: shuffle([p.desc, ...shuffle(phrases.filter((x) => x !== p)).slice(0, 2).map((x) => x.desc)])
         }));
         qIndex = 0; score = 0;
-        document.getElementById("quiz-share").style.display = "none";
         quizStart.style.display = "none";
         showQuestion();
       });
 
-      // 名言タイピング（60秒）
-      const typingBody = document.getElementById("typing-body");
-      const typingTarget = document.getElementById("typing-target");
-      const typingInput = document.getElementById("typing-input");
-      const typingStart = document.getElementById("typing-start");
-      let typingCount = 0, typingTimer = null, typingLeft = 60, typingCurrent = null;
-      const nextTyping = () => {
-        typingCurrent = phrases[Math.floor(Math.random() * phrases.length)];
-        typingTarget.textContent = typingCurrent.text;
-        typingInput.value = "";
-      };
-      typingInput.addEventListener("input", () => {
-        if (typingCurrent && typingInput.value === typingCurrent.text) {
-          typingCount++;
-          typingBody.textContent = "残り" + typingLeft + "秒 / " + typingCount + "個クリア";
-          nextTyping();
-        }
-      });
-      typingStart.addEventListener("click", () => {
-        typingCount = 0; typingLeft = 60;
-        typingInput.disabled = false;
-        typingStart.style.display = "none";
-        typingBody.textContent = "残り60秒 / 0個クリア";
-        nextTyping();
-        typingInput.focus();
-        clearInterval(typingTimer);
-        typingTimer = setInterval(() => {
-          typingLeft--;
-          if (typingLeft <= 0) {
-            clearInterval(typingTimer);
-            typingInput.disabled = true;
-            typingTarget.textContent = "";
-            const rank = typingCount >= 15 ? "野獣先輩" : typingCount >= 10 ? "先輩" : typingCount >= 5 ? "後輩" : "新人";
-            typingBody.textContent = "終了！60秒で" + typingCount + "個クリア。ランクは「" + rank + "」です。";
-            typingStart.textContent = "もう一度挑戦";
-            typingStart.style.display = "";
-          } else {
-            typingBody.textContent = "残り" + typingLeft + "秒 / " + typingCount + "個クリア";
-          }
-        }, 1000);
-      });
-
-      // 時報通知
-      const notifyBtn = document.getElementById("notify-btn");
-      let notifyOn = false;
-      try { notifyOn = localStorage.getItem("yaju-notify") === "1"; } catch {}
-      const renderNotify = () => { notifyBtn.textContent = notifyOn ? "時報通知はオンです（押すとオフ）" : "時報通知をオンにする"; };
-      renderNotify();
-      notifyBtn.addEventListener("click", async () => {
-        if (!("Notification" in window)) { alert("このブラウザは通知に対応していません。"); return; }
-        if (!notifyOn) {
-          const perm = await Notification.requestPermission();
-          if (perm !== "granted") { alert("通知が許可されませんでした。"); return; }
-          notifyOn = true;
-        } else {
-          notifyOn = false;
-        }
-        try { localStorage.setItem("yaju-notify", notifyOn ? "1" : "0"); } catch {}
-        renderNotify();
-      });
-      let lastNotified = "";
-      setInterval(() => {
-        if (!notifyOn || !("Notification" in window) || Notification.permission !== "granted") return;
-        const now = new Date();
-        const key = now.getHours() + ":" + now.getMinutes() + ":" + now.getSeconds();
-        const is114514 = (now.getHours() % 12 === 11) && now.getMinutes() === 45 && now.getSeconds() === 14;
-        const is810 = (now.getHours() % 12 === 8) && now.getMinutes() === 10 && now.getSeconds() === 0;
-        if ((is114514 || is810) && lastNotified !== key) {
-          lastNotified = key;
-          new Notification(is114514 ? "11:45:14 いいよ！来いよ！" : "8:10 やりますねぇ！", { body: "野獣先輩まとめサイトの時報です。" });
-        }
-      }, 500);
     })();
   </script>
 </body>
