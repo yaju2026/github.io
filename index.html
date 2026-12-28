@@ -414,6 +414,8 @@
       <form id="bbs-new-thread-form" class="bbs-box">
         <input type="text" id="bbs-thread-title" placeholder="新しいスレッドのタイトル" maxlength="60" required>
         <input type="text" id="bbs-thread-author" placeholder="名前（任意）" maxlength="20">
+        <label><span id="captcha-thread-q"></span> <input type="number" id="captcha-thread-a" placeholder="答え" required style="width:80px;"></label>
+        <input type="text" id="hp-thread" tabindex="-1" autocomplete="off" style="display:none;" aria-hidden="true">
         <button type="submit">スレッド作成</button>
       </form>
       <input type="search" id="bbs-search" placeholder="スレッドを検索" aria-label="スレッドを検索">
@@ -428,6 +430,8 @@
       <form id="bbs-new-post-form" class="bbs-box">
         <input type="text" id="bbs-post-author" placeholder="名前（任意）" maxlength="20">
         <textarea id="bbs-post-body" placeholder="メッセージを書く" rows="3" maxlength="500" required></textarea>
+        <label><span id="captcha-post-q"></span> <input type="number" id="captcha-post-a" placeholder="答え" required style="width:80px;"></label>
+        <input type="text" id="hp-post" tabindex="-1" autocomplete="off" style="display:none;" aria-hidden="true">
         <button type="submit">書き込む</button>
       </form>
     </div>
@@ -589,15 +593,18 @@
         const lastPost = Number(localStorage.getItem("yaju-bbs-last") || 0);
         const waitSec = Math.ceil((30000 - (Date.now() - lastPost)) / 1000);
         if (waitSec > 0) { alert("連投防止のため、あと" + waitSec + "秒待ってください。"); return; }
+        if (!checkCaptcha("thread")) return;
 
         try {
           const json = await callGasPost({
             action: "createThread",
             title,
-            author: authorInput.value.trim() || "名無し"
+            author: authorInput.value.trim() || "名無し",
+            ...captchaPayload("thread")
           });
           if (!json.ok) throw new Error();
           try { localStorage.setItem("yaju-bbs-last", String(Date.now())); } catch {}
+          newCaptcha("thread");
           titleInput.value = "";
           await loadThreads();
         } catch {
@@ -644,22 +651,55 @@
         const lastPost2 = Number(localStorage.getItem("yaju-bbs-last") || 0);
         const waitSec2 = Math.ceil((30000 - (Date.now() - lastPost2)) / 1000);
         if (waitSec2 > 0) { alert("連投防止のため、あと" + waitSec2 + "秒待ってください。"); return; }
+        if (!checkCaptcha("post")) return;
 
         try {
           const json = await callGasPost({
             action: "createPost",
             threadId: currentThreadId,
             author: authorInput.value.trim() || "名無し",
-            body
+            body,
+            ...captchaPayload("post")
           });
           if (!json.ok) throw new Error();
           try { localStorage.setItem("yaju-bbs-last", String(Date.now())); } catch {}
+          newCaptcha("post");
           bodyInput.value = "";
           await renderPosts();
         } catch {
           alert("書き込みに失敗しました。");
         }
       });
+
+      // ボット対策（計算問題＋ハニーポット）
+      const captchas = {
+        thread: { a: 0, b: 0, startedAt: Date.now() },
+        post: { a: 0, b: 0, startedAt: Date.now() }
+      };
+      const newCaptcha = (kind) => {
+        const c = captchas[kind];
+        c.a = 1 + Math.floor(Math.random() * 9);
+        c.b = 1 + Math.floor(Math.random() * 9);
+        c.startedAt = Date.now();
+        document.getElementById("captcha-" + kind + "-q").textContent =
+          "ボットでないことを証明してください：" + c.a + " + " + c.b + " =";
+        document.getElementById("captcha-" + kind + "-a").value = "";
+      };
+      newCaptcha("thread");
+      newCaptcha("post");
+      const captchaPayload = (kind) => ({
+        captchaA: captchas[kind].a,
+        captchaB: captchas[kind].b,
+        captchaAnswer: Number(document.getElementById("captcha-" + kind + "-a").value),
+        honeypot: document.getElementById("hp-" + kind).value,
+        formMs: Date.now() - captchas[kind].startedAt
+      });
+      const checkCaptcha = (kind) => {
+        const c = captchas[kind];
+        const answer = Number(document.getElementById("captcha-" + kind + "-a").value);
+        if (answer !== c.a + c.b) { alert("計算の答えが違います。"); newCaptcha(kind); return false; }
+        return true;
+      };
 
       // 名前の保存
       const authorInputs = [document.getElementById("bbs-thread-author"), document.getElementById("bbs-post-author")];
