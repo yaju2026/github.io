@@ -997,14 +997,14 @@
       let running = false, gameOver = false;
       let score = 0, speed = 5, frame = 0, milestone = 0;
       let playerY = 0, vy = 0, ducking = false;
-      let obstacles = [], banner = "", bannerUntil = 0;
+      let obstacles = [], banner = "", bannerUntil = 0, pendingChar = null;
       const groundY = 125;
       let best = 0;
       try { best = Number(localStorage.getItem("yaju-dino-best") || 0); } catch {}
 
       const reset = () => {
         score = 0; speed = 5; frame = 0; milestone = 0;
-        playerY = 0; vy = 0; obstacles = []; banner = "";
+        playerY = 0; vy = 0; obstacles = []; banner = ""; pendingChar = null;
         gameOver = false;
       };
       const jump = () => {
@@ -1046,10 +1046,28 @@
           ctx.fillText(banner, 150, 45);
         }
         obstacles.forEach((o) => {
-          ctx.fillStyle = "#2e7d32";
-          ctx.fillRect(o.x, groundY + 8 - o.h, o.w, o.h);
-          ctx.fillRect(o.x - 6, groundY + 8 - o.h + 10, 6, 14);
-          ctx.fillRect(o.x + o.w, groundY + 8 - o.h + 16, 6, 12);
+          if (o.label) {
+            ctx.fillStyle = o.boss ? "#c62828" : "#333";
+            ctx.strokeStyle = o.boss ? "#c62828" : "#333";
+            ctx.strokeRect(o.x, groundY + 8 - o.h, o.w, o.h);
+            ctx.font = "bold " + (o.boss ? 18 : 15) + "px sans-serif";
+            if (o.vertical || o.boss) {
+              // 縦書き
+              const chars = [...o.label];
+              chars.forEach((ch, i) => {
+                ctx.fillText(ch, o.x + o.w / 2 - 8, groundY + 8 - o.h + 20 + i * 18);
+              });
+            }
+            if (!o.vertical || o.boss) {
+              // 横書き
+              ctx.fillText(o.label, o.x + 4, groundY + 8 - o.h + (o.boss ? o.h - 8 : 20));
+            }
+          } else {
+            ctx.fillStyle = "#2e7d32";
+            ctx.fillRect(o.x, groundY + 8 - o.h, o.w, o.h);
+            ctx.fillRect(o.x - 6, groundY + 8 - o.h + 10, 6, 14);
+            ctx.fillRect(o.x + o.w, groundY + 8 - o.h + 16, 6, 12);
+          }
         });
         drawPlayer();
         if (!running) {
@@ -1062,20 +1080,32 @@
         frame++;
         if (running) {
           score += 0.15;
-          speed = 5 + Math.floor(score / 100) * 0.7;
+          speed = Math.min(12, 5 + Math.floor(score / 100) * 0.7);
           const m = Math.floor(score / 100);
           if (m > milestone) {
             milestone = m;
-            const name = characters[(m - 1) % characters.length];
-            banner = m * 100 + "点！ " + name + " 登場！";
+            const idx = (m - 1) % characters.length;
+            const name = characters[idx];
+            const isBoss = idx === characters.length - 1;
+            banner = m * 100 + "点！ " + name + (isBoss ? "（ラスボス）" : "") + " 登場！";
             bannerUntil = frame + 180;
             info.textContent = banner;
+            pendingChar = { label: name, vertical: m % 2 === 0, boss: isBoss };
           }
           if (playerY > 0 || vy !== 0) {
             playerY -= vy; vy += 0.6;
             if (playerY <= 0) { playerY = 0; vy = 0; }
           }
-          if (frame % Math.max(55, 95 - Math.floor(score / 100) * 5) === 0 && Math.random() < 0.85) {
+          if (pendingChar && !obstacles.some((o) => o.label)) {
+            const c = pendingChar; pendingChar = null;
+            const len = [...c.label].length;
+            obstacles.push({
+              x: canvas.width + 20,
+              label: c.label, vertical: c.vertical, boss: c.boss,
+              w: c.boss ? 90 : (c.vertical ? 34 : Math.max(44, len * 16 + 10)),
+              h: c.boss ? 95 : (c.vertical ? Math.min(105, len * 18 + 14) : 42)
+            });
+          } else if (frame % Math.max(55, 95 - Math.floor(score / 100) * 5) === 0 && Math.random() < 0.85) {
             obstacles.push({ x: canvas.width + 20, w: 14 + Math.random() * 10, h: 28 + Math.random() * 22 });
           }
           obstacles.forEach((o) => o.x -= speed);
