@@ -1090,7 +1090,11 @@
         else clickMsgEl.textContent = "114514回押すと何か起きるかも。あと" + (114514 - clickCount).toLocaleString("ja-JP") + "回。";
       };
       renderClick();
-      document.getElementById("click-btn").addEventListener("click", () => {
+      const clickBtn = document.getElementById("click-btn");
+      clickBtn.addEventListener("keydown", (e) => {
+        if ((e.key === "Enter" || e.key === " ") && e.repeat) e.preventDefault();
+      });
+      clickBtn.addEventListener("click", () => {
         clickCount++;
         try { localStorage.setItem("yaju-click-count", String(clickCount)); } catch {}
         renderClick();
