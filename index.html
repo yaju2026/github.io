@@ -4,6 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>野獣先輩まとめ・名言集</title>
+  <meta name="description" content="野獣先輩の定番フレーズ・名言集、関連楽曲、リアルタイム時報、名言ガチャ、クイズ、掲示板をまとめた非公式ファンサイトです。">
+  <link rel="canonical" href="https://yaju2026.github.io/github.io/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="野獣先輩まとめ・名言集">
+  <meta property="og:description" content="定番フレーズや関連楽曲の情報、リアルタイム時報、名言ガチャ、クイズ、掲示板をまとめています。">
+  <meta property="og:url" content="https://yaju2026.github.io/github.io/">
+  <meta name="twitter:card" content="summary">
   <style>
     body {
       font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
@@ -166,7 +174,7 @@
     <div class="gacha-actions">
       <button type="button" class="btn btn-primary" id="gacha-btn">ガチャを引く</button>
       <button type="button" class="btn" id="gacha-copy">コピー</button>
-      <a class="btn" id="gacha-share" href="https://twitter.com/intent/tweet" target="_blank" rel="noopener noreferrer">Xでシェア</a>
+      <a class="btn" id="gacha-share" href="https://twitter.com/intent/tweet?text=%E9%87%8E%E7%8D%A3%E5%85%88%E8%BC%A9%E3%81%BE%E3%81%A8%E3%82%81%E3%82%B5%E3%82%A4%E3%83%88&amp;url=https%3A%2F%2Fyaju2026.github.io%2Fgithub.io%2F&amp;hashtags=%E9%87%8E%E7%8D%A3%E5%85%88%E8%BC%A9" target="_blank" rel="noopener noreferrer">Xでシェア</a>
     </div>
   </div>
 
@@ -178,6 +186,11 @@
     <button type="button" class="btn" data-filter="褒め" aria-pressed="false">褒め系</button>
     <button type="button" class="btn" data-filter="挨拶" aria-pressed="false">挨拶系</button>
     <button type="button" class="btn" data-filter="日常" aria-pressed="false">日常系</button>
+  </div>
+  <p id="phrase-count" aria-live="polite"></p>
+  <div id="phrase-none" style="display:none;">
+    <p>該当するフレーズがありません。</p>
+    <button type="button" class="btn" id="phrase-reset">検索をリセット</button>
   </div>
   <ul class="phrase-list" id="phrase-list">
     <li data-category="煽り">
@@ -338,6 +351,7 @@
               posts: postsByThread.get(String(t.id)) || []
             }));
           renderThreads();
+          await openThreadFromHash();
         } catch {
           threadListEl.innerHTML = '<div class="bbs-empty">スレッドの読み込みに失敗しました。</div>';
         }
@@ -360,6 +374,7 @@
         threadListEl.querySelectorAll(".bbs-item-btn").forEach((btn) => {
           btn.addEventListener("click", async () => {
             currentThreadId = btn.dataset.id;
+            location.hash = "thread=" + encodeURIComponent(currentThreadId);
             listView.style.display = "none";
             detailView.style.display = "block";
             await renderPosts();
@@ -417,10 +432,31 @@
 
       document.getElementById("bbs-back-btn").addEventListener("click", async () => {
         currentThreadId = null;
+        history.pushState(null, "", location.pathname + location.search);
         detailView.style.display = "none";
         listView.style.display = "block";
         await loadThreads();
       });
+
+      const openThreadFromHash = async () => {
+        const m = location.hash.match(/^#thread=(.+)$/);
+        if (!m) {
+          if (currentThreadId) {
+            currentThreadId = null;
+            detailView.style.display = "none";
+            listView.style.display = "block";
+          }
+          return;
+        }
+        const id = decodeURIComponent(m[1]);
+        if (id === currentThreadId) return;
+        if (!threads.some((t) => String(t.id) === id)) return;
+        currentThreadId = id;
+        listView.style.display = "none";
+        detailView.style.display = "block";
+        await renderPosts();
+      };
+      window.addEventListener("hashchange", openThreadFromHash);
 
       document.getElementById("bbs-new-post-form").addEventListener("submit", async (e) => {
         e.preventDefault();
@@ -544,7 +580,7 @@
         current = next;
         resultEl.textContent = "「" + current.text + "」";
         descEl.textContent = current.desc;
-        shareEl.href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent("名言ガチャで「" + current.text + "」を引いた！");
+        shareEl.href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent("名言ガチャで「" + current.text + "」を引いた！") + "&url=" + encodeURIComponent("https://yaju2026.github.io/github.io/") + "&hashtags=" + encodeURIComponent("野獣先輩");
       });
       document.getElementById("gacha-copy").addEventListener("click", (e) => {
         if (current) copyText(current.text, e.currentTarget);
@@ -564,12 +600,23 @@
       let filter = "all";
       const applyFilter = () => {
         const q = document.getElementById("phrase-search").value.trim();
+        let shown = 0;
         items.forEach((li) => {
           const okCat = filter === "all" || li.dataset.category === filter;
           const okQ = !q || li.textContent.includes(q);
           li.style.display = okCat && okQ ? "" : "none";
+          if (okCat && okQ) shown++;
         });
+        document.getElementById("phrase-count").textContent = shown + "件表示中";
+        document.getElementById("phrase-none").style.display = shown ? "none" : "";
       };
+      document.getElementById("phrase-reset").addEventListener("click", () => {
+        document.getElementById("phrase-search").value = "";
+        filter = "all";
+        document.querySelectorAll("[data-filter]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.filter === "all")));
+        applyFilter();
+      });
+      applyFilter();
       document.getElementById("phrase-search").addEventListener("input", applyFilter);
       document.querySelectorAll("[data-filter]").forEach((btn) => {
         btn.addEventListener("click", () => {
