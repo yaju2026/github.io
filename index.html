@@ -172,6 +172,7 @@
     <a href="#quiz">クイズ</a>
     <a href="#music">楽曲</a>
     <a href="#timeline">年表</a>
+    <a href="#clicker">クリック</a>
     <a href="#glossary">用語集</a>
     <a href="#bbs-root">掲示板</a>
   </nav>
@@ -352,6 +353,15 @@
   </ul>
   <p>出典：<a href="https://ja.wikipedia.org/wiki/%E7%9C%9F%E5%A4%8F%E3%81%AE%E5%A4%9C%E3%81%AE%E6%B7%AB%E5%A4%A2" target="_blank" rel="noopener noreferrer">Wikipedia「真夏の夜の淫夢」</a> / <a href="https://dic.nicovideo.jp/t/a/%E9%87%8E%E7%8D%A3%E5%85%88%E8%BC%A9" target="_blank" rel="noopener noreferrer">ニコニコ大百科「野獣先輩」</a></p>
 
+  <h2 id="clicker">114514クリックカウンター</h2>
+  <div class="gacha-box">
+    <div id="click-count" style="font-size:32px;font-weight:bold;">0</div>
+    <div id="click-message">114514回押すと何か起きるかも。</div>
+    <div class="gacha-actions">
+      <button type="button" class="btn btn-primary" id="click-btn">いいよ！来いよ！</button>
+    </div>
+  </div>
+
   <h2 id="glossary">用語集・関連リンク</h2>
   <dl>
     <dt><strong>114514</strong></dt>
@@ -381,6 +391,15 @@
   <section id="bbs-root" class="bbs-wrap">
     <h2>掲示板</h2>
 
+    <div class="bbs-box">
+      <strong>掲示板ルール</strong>
+      <ul style="margin:0;padding-left:20px;">
+        <li>荒らし・連投・誹謗中傷は禁止です。</li>
+        <li>個人情報（住所・電話番号など）を書き込まないでください。</li>
+        <li>「製作者」など管理人を名乗る名前は使わないでください。</li>
+        <li>ルール違反の投稿は予告なく削除する場合があります。</li>
+      </ul>
+    </div>
     <div id="bbs-list-view">
       <form id="bbs-new-thread-form" class="bbs-box">
         <input type="text" id="bbs-thread-title" placeholder="新しいスレッドのタイトル" maxlength="60" required>
@@ -406,6 +425,7 @@
   <!-- ▲▲ 掲示板機能ここまで ▲▲ -->
 
   <footer>野獣先輩まとめサイト（非公式ファンサイト）<br>Made in January</footer>
+  <button type="button" class="btn" id="back-top" style="position:fixed;right:16px;bottom:16px;display:none;">↑ トップへ</button>
 
   <script>
     (() => {
@@ -556,6 +576,9 @@
         const authorInput = document.getElementById("bbs-thread-author");
         const title = titleInput.value.trim();
         if (!title) return;
+        const lastPost = Number(localStorage.getItem("yaju-bbs-last") || 0);
+        const waitSec = Math.ceil((30000 - (Date.now() - lastPost)) / 1000);
+        if (waitSec > 0) { alert("連投防止のため、あと" + waitSec + "秒待ってください。"); return; }
 
         try {
           const json = await callGasPost({
@@ -564,6 +587,7 @@
             author: authorInput.value.trim() || "名無し"
           });
           if (!json.ok) throw new Error();
+          try { localStorage.setItem("yaju-bbs-last", String(Date.now())); } catch {}
           titleInput.value = "";
           await loadThreads();
         } catch {
@@ -607,6 +631,9 @@
         const bodyInput = document.getElementById("bbs-post-body");
         const body = bodyInput.value.trim();
         if (!body) return;
+        const lastPost2 = Number(localStorage.getItem("yaju-bbs-last") || 0);
+        const waitSec2 = Math.ceil((30000 - (Date.now() - lastPost2)) / 1000);
+        if (waitSec2 > 0) { alert("連投防止のため、あと" + waitSec2 + "秒待ってください。"); return; }
 
         try {
           const json = await callGasPost({
@@ -616,6 +643,7 @@
             body
           });
           if (!json.ok) throw new Error();
+          try { localStorage.setItem("yaju-bbs-last", String(Date.now())); } catch {}
           bodyInput.value = "";
           await renderPosts();
         } catch {
@@ -623,6 +651,18 @@
         }
       });
 
+      // 名前の保存
+      const authorInputs = [document.getElementById("bbs-thread-author"), document.getElementById("bbs-post-author")];
+      try {
+        const savedName = localStorage.getItem("yaju-bbs-name") || "";
+        authorInputs.forEach((input) => { input.value = savedName; });
+      } catch {}
+      authorInputs.forEach((input) => {
+        input.addEventListener("change", () => {
+          try { localStorage.setItem("yaju-bbs-name", input.value.trim()); } catch {}
+          authorInputs.forEach((other) => { other.value = input.value; });
+        });
+      });
       document.getElementById("bbs-search").addEventListener("input", renderThreads);
       loadThreads();
     })();
@@ -873,6 +913,31 @@
         showQuestion();
       });
 
+      // 114514クリックカウンター
+      let clickCount = 0;
+      try { clickCount = Number(localStorage.getItem("yaju-click-count") || 0); } catch {}
+      const clickCountEl = document.getElementById("click-count");
+      const clickMsgEl = document.getElementById("click-message");
+      const renderClick = () => {
+        clickCountEl.textContent = clickCount.toLocaleString("ja-JP");
+        if (clickCount >= 114514) clickMsgEl.textContent = "114514達成！いいよ！来いよ！やりますねぇ！";
+        else if (clickCount >= 810) clickMsgEl.textContent = "810達成！野獣の日まであと" + (114514 - clickCount).toLocaleString("ja-JP") + "回。";
+        else clickMsgEl.textContent = "114514回押すと何か起きるかも。あと" + (114514 - clickCount).toLocaleString("ja-JP") + "回。";
+      };
+      renderClick();
+      document.getElementById("click-btn").addEventListener("click", () => {
+        clickCount++;
+        try { localStorage.setItem("yaju-click-count", String(clickCount)); } catch {}
+        renderClick();
+        if (clickCount === 810 || clickCount === 114514) speak(clickCount === 810 ? "やりますねぇ！" : "いいよ！来いよ！");
+      });
+
+      // トップへ戻る
+      const backTop = document.getElementById("back-top");
+      window.addEventListener("scroll", () => {
+        backTop.style.display = window.scrollY > 600 ? "" : "none";
+      });
+      backTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
     })();
   </script>
 </body>
