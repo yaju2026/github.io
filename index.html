@@ -500,7 +500,7 @@
   </section>
   <!-- ▲▲ 掲示板機能ここまで ▲▲ -->
 
-  <footer>野獣先輩まとめサイト（非公式ファンサイト）<br><a href="terms.html">利用規約</a> | <a href="privacy.html">プライバシーポリシー</a><br>Made in January</footer>
+  <footer>野獣先輩まとめサイト（非公式ファンサイト）<br><span id="access-counter">あなたは --- 人目の訪問者です</span><br><a href="terms.html">利用規約</a> | <a href="privacy.html">プライバシーポリシー</a><br>Made in January</footer>
   <button type="button" class="btn" id="back-top" style="position:fixed;right:16px;bottom:16px;display:none;">↑ トップへ</button>
 
   <script>
@@ -913,6 +913,28 @@
           msg = "今日は" + dow + "だゾ。やりますねぇ！";
         }
         el.textContent = msg;
+      })();
+
+
+      // アクセスカウンター
+      (() => {
+        const el = document.getElementById("access-counter");
+        if (!el) return;
+        const GAS = "https://script.google.com/macros/s/AKfycbz3zaQD7I0Ss4NNVGMMCdXbJYb4xra33GlEL794-X2QP3NgCxzR0T-PCls-n4xAZAzoeQ/exec";
+        let counted = null;
+        try { counted = sessionStorage.getItem("yaju-access-count"); } catch {}
+        if (counted) {
+          el.textContent = "あなたは " + Number(counted).toLocaleString("ja-JP") + " 人目の訪問者です";
+          return;
+        }
+        fetch(GAS + "?action=counter").then(r => r.json()).then(d => {
+          if (d && d.ok && d.count) {
+            el.textContent = "あなたは " + Number(d.count).toLocaleString("ja-JP") + " 人目の訪問者です";
+            try { sessionStorage.setItem("yaju-access-count", String(d.count)); } catch {}
+          } else {
+            el.textContent = "";
+          }
+        }).catch(() => { el.textContent = ""; });
       })();
 
       // 名言投票ランキング
