@@ -167,12 +167,19 @@
       input, textarea { font-size: 16px; }
       .gacha-box, .quiz-box { padding: 14px; }
     }
+    body.dark { background: #111; color: #eee; }
+    body.dark a { color: #ffb74d; }
+    body.dark #clock-box, body.dark .gacha-box, body.dark .music-card { border-color: #888; }
+    body.dark .btn { background: #222; color: #eee; border-color: #888; }
+    body.dark input, body.dark textarea, body.dark select { background: #222; color: #eee; border-color: #888; }
+    body.dark #dino-canvas { background: #222 !important; }
   </style>
 </head>
 <body>
   <h1>野獣先輩まとめサイト</h1>
   <p>定番フレーズや関連楽曲の情報、リアルタイム時報をまとめています。（ベータ版）</p>
 
+  <p><button type="button" class="btn" id="dark-toggle">ダークモード</button></p>
   <nav class="site-nav" aria-label="ページ内リンク">
     <a href="#gacha">名言ガチャ</a>
     <a href="#phrases">名言集</a>
@@ -194,6 +201,7 @@
     <div style="margin-top:16px;">
       <div><strong>野獣ランナー</strong>（スペースキー / クリック / タップでジャンプ、↓でしゃがむ）</div>
       <canvas id="dino-canvas" width="640" height="150" style="width:100%;max-width:640px;border:1px solid #999;background:#fff;touch-action:manipulation;"></canvas>
+      <label><input type="checkbox" id="dino-endless"> エンドレスモード（当たっても終わらない）</label>
       <div id="dino-info">クリックしてスタート。100点ごとに淫夢ファミリーが登場します。</div>
     </div>
   </section>
@@ -1003,6 +1011,25 @@
         render();
       })();
 
+
+      // ダークモード
+      (() => {
+        const btn = document.getElementById("dark-toggle");
+        if (!btn) return;
+        let dark = false;
+        try { dark = localStorage.getItem("yaju-dark") === "1"; } catch {}
+        const render = () => {
+          document.body.classList.toggle("dark", dark);
+          btn.textContent = dark ? "ライトモード" : "ダークモード";
+        };
+        btn.addEventListener("click", () => {
+          dark = !dark;
+          try { localStorage.setItem("yaju-dark", dark ? "1" : "0"); } catch {}
+          render();
+        });
+        render();
+      })();
+
       // 名言投票ランキング
       async function loadPoll() {
         const el = document.getElementById("poll-ranking");
@@ -1043,6 +1070,13 @@
       const descEl = document.getElementById("gacha-desc");
       const shareEl = document.getElementById("gacha-share");
       document.getElementById("gacha-btn").addEventListener("click", () => {
+        if (Math.random() < 1 / 43943438948343) {
+          current = { text: "伝説の名言", desc: "43943438948343分の1の確率で出現！やりますねぇ！" };
+          resultEl.textContent = "★「伝説の名言」★";
+          descEl.textContent = current.desc;
+          speak("やりますねぇ！");
+          return;
+        }
         let next;
         do { next = phrases[Math.floor(Math.random() * phrases.length)]; } while (phrases.length > 1 && next === current);
         current = next;
@@ -1385,7 +1419,8 @@
           obstacles = obstacles.filter((o) => o.x > -140);
           const px = 50, pw = ducking && playerY === 0 ? 40 : 26, ph = ducking && playerY === 0 ? 18 : 34;
           const py = groundY - ph - playerY;
-          const hit = obstacles.some((o) => px + pw > o.x && px < o.x + o.w && py + ph > groundY + 8 - o.h);
+          const endlessEl = document.getElementById("dino-endless");
+          const hit = !(endlessEl && endlessEl.checked) && obstacles.some((o) => px + pw > o.x && px < o.x + o.w && py + ph > groundY + 8 - o.h);
           if (hit) {
             running = false; gameOver = true;
             const finalScore = Math.floor(score);
