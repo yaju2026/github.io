@@ -102,67 +102,144 @@
       opacity: 0.7;
       padding: 8px 0;
     }
+
+    body { background: #faf7f0; color: #222; }
+    h1 { margin-bottom: 4px; }
+    h2 { border-left: 6px solid #c62828; padding-left: 10px; margin-top: 40px; }
+    .site-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+    .site-nav a { padding: 6px 14px; border: 2px solid #333; border-radius: 999px; color: inherit; text-decoration: none; font-weight: bold; background: #fff; }
+    .site-nav a:hover { background: #333; color: #fff; }
+    .btn { padding: 8px 16px; border: 2px solid #333; border-radius: 999px; background: #fff; color: inherit; font-weight: bold; cursor: pointer; text-decoration: none; display: inline-block; font-size: 1em; }
+    .btn:hover { background: #333; color: #fff; }
+    .btn-primary { background: #c62828; border-color: #c62828; color: #fff; }
+    .btn-primary:hover { background: #8e1b1b; }
+    .btn[aria-pressed="true"] { background: #333; color: #fff; }
+    #clock-box { background: #fff; }
+    #clock-box.flash { animation: clock-flash 1s ease-in-out infinite alternate; }
+    @keyframes clock-flash { from { background: #fff; } to { background: #ffe082; } }
+    .clock-countdown { margin-top: 6px; font-weight: bold; }
+    .gacha-box { background: #fff; border: 2px solid #333; border-radius: 12px; padding: 20px; text-align: center; }
+    #gacha-result { font-size: 28px; font-weight: bold; min-height: 1.6em; margin: 8px 0; }
+    #gacha-desc { opacity: 0.8; min-height: 1.7em; }
+    .gacha-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; }
+    .phrase-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .phrase-tools input { flex: 1 1 200px; padding: 8px 12px; border: 2px solid #333; border-radius: 999px; font-size: 1em; }
+    .phrase-list { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+    .phrase-list li { background: #fff; border: 1px solid #ccc; border-radius: 12px; padding: 14px; }
+    .phrase-list p { margin: 6px 0 10px; }
+    .phrase-cat { font-size: 0.8em; background: #ffe082; border-radius: 999px; padding: 2px 10px; margin-left: 8px; font-weight: bold; }
+    .quiz-box { background: #fff; border: 2px solid #333; border-radius: 12px; padding: 20px; }
+    .quiz-choices { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .music-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+    .music-card { background: #fff; border: 1px solid #ccc; border-top: 6px solid #c62828; border-radius: 12px; padding: 16px; }
+    .music-card .btn { margin: 4px 4px 0 0; }
+    .timeline { list-style: none; padding: 0 0 0 20px; border-left: 3px solid #c62828; }
+    .timeline li { margin-bottom: 16px; position: relative; }
+    .timeline time { font-weight: bold; color: #c62828; }
+    footer { margin: 48px 0 24px; padding-top: 16px; border-top: 1px solid #ccc; opacity: 0.8; font-size: 0.9em; }
   </style>
 </head>
 <body>
   <h1>野獣先輩まとめサイト</h1>
   <p>定番フレーズや関連楽曲の情報、リアルタイム時報をまとめています。</p>
 
+  <nav class="site-nav" aria-label="ページ内リンク">
+    <a href="#gacha">名言ガチャ</a>
+    <a href="#phrases">名言集</a>
+    <a href="#quiz">クイズ</a>
+    <a href="#music">楽曲</a>
+    <a href="#timeline">年表</a>
+    <a href="#bbs-root">掲示板</a>
+  </nav>
+
   <section id="clock-box">
     <div>現在時刻：<span id="clock-time">--:--:--</span></div>
     <div id="clock-message"></div>
+    <div class="clock-countdown" id="countdown-114514"></div>
+    <div class="clock-countdown" id="countdown-810"></div>
   </section>
 
-  <h2>定番フレーズ・名言集</h2>
-  <ul>
-    <li>
+  <h2 id="gacha">名言ガチャ</h2>
+  <div class="gacha-box">
+    <div id="gacha-result">ボタンを押して引いてみよう！</div>
+    <div id="gacha-desc"></div>
+    <div class="gacha-actions">
+      <button type="button" class="btn btn-primary" id="gacha-btn">ガチャを引く</button>
+      <button type="button" class="btn" id="gacha-copy">コピー</button>
+      <a class="btn" id="gacha-share" href="https://twitter.com/intent/tweet" target="_blank" rel="noopener noreferrer">Xでシェア</a>
+    </div>
+  </div>
+
+  <h2 id="phrases">定番フレーズ・名言集</h2>
+  <div class="phrase-tools">
+    <input type="search" id="phrase-search" placeholder="フレーズを検索" aria-label="フレーズを検索">
+    <button type="button" class="btn" data-filter="all" aria-pressed="true">すべて</button>
+    <button type="button" class="btn" data-filter="煽り" aria-pressed="false">煽り系</button>
+    <button type="button" class="btn" data-filter="褒め" aria-pressed="false">褒め系</button>
+    <button type="button" class="btn" data-filter="挨拶" aria-pressed="false">挨拶系</button>
+    <button type="button" class="btn" data-filter="日常" aria-pressed="false">日常系</button>
+  </div>
+  <ul class="phrase-list" id="phrase-list">
+    <li data-category="煽り">
       <strong>「ブッチッパ！」</strong>
       <p>勢いよく飛び出す場面や、ゲームで一気に押し切るときの掛け声として使われます。</p>
     </li>
-    <li>
+    <li data-category="煽り">
       <strong>「いいよ！来いよ！」</strong>
       <p>誘いを受けるときや、対戦相手を煽るときの定番ツッコミです。</p>
     </li>
-    <li>
+    <li data-category="褒め">
       <strong>「やりますねぇ！」</strong>
       <p>うまいプレイや意外な行動を褒めるときに使いやすい一言です。</p>
     </li>
-    <li>
+    <li data-category="日常">
       <strong>「こ↑こ↓」</strong>
       <p>場所やタイミングを指し示すときに独特の抑揚で引用されるフレーズです。</p>
     </li>
-    <li>
+    <li data-category="日常">
       <strong>「まずうちさぁ、屋上……あんだけど、焼いてかない？」</strong>
       <p>日常の誘い文句のパロディとして、雑談の場面でよく使われます。</p>
     </li>
-    <li>
+    <li data-category="挨拶">
       <strong>「おまたせ！」</strong>
       <p>配信の開始や合流した瞬間のあいさつ代わりに使われる短い一言です。</p>
     </li>
-    <li>
+    <li data-category="日常">
       <strong>「そうだよ（便乗）」</strong>
       <p>誰かの意見に軽く乗っかりたいときの相づちとして広まっています。</p>
     </li>
   </ul>
 
-  <h2>関連楽曲・歌詞リンク</h2>
-  <ul>
-    <li>
+
+  <h2 id="quiz">名言クイズ</h2>
+  <div class="quiz-box">
+    <div id="quiz-body">フレーズの使いどころを当てよう。全5問です。</div>
+    <div class="quiz-choices" id="quiz-choices"></div>
+    <p><button type="button" class="btn btn-primary" id="quiz-start">クイズを始める</button></p>
+  </div>
+
+  <h2 id="music">関連楽曲・歌詞リンク</h2>
+  <div class="music-grid">
+    <article class="music-card">
       <strong>INMU KING（やじゅまん / YAJU-MC）</strong>
-      <p>
-        2026年8月公開のミーム楽曲です。歌詞全文は
-        <a href="https://genius.com/Yajuman-and-yaju-mc-inmu-king-lyrics" target="_blank" rel="noopener noreferrer">Genius の INMU KING 歌詞ページ</a>
-        で確認できます。
-      </p>
-    </li>
-    <li>
+      <p>2026年8月公開のミーム楽曲です。</p>
+      <a class="btn" href="https://genius.com/Yajuman-and-yaju-mc-inmu-king-lyrics" target="_blank" rel="noopener noreferrer">Geniusで歌詞を見る</a>
+    </article>
+    <article class="music-card">
       <strong>YAJU&amp;U（ライララ / 作詞・作曲：モチモチ）</strong>
-      <p>
-        2025年3月リリースの楽曲です。歌詞全文は
-        <a href="https://utaten.com/lyric/mi25061140/" target="_blank" rel="noopener noreferrer">うたてん の YAJU&amp;U 歌詞ページ</a>
-        で確認できます。
-      </p>
-    </li>
+      <p>2025年3月リリースの楽曲です。</p>
+      <a class="btn" href="https://utaten.com/lyric/mi25061140/" target="_blank" rel="noopener noreferrer">うたてんで歌詞を見る</a>
+      <a class="btn" href="https://www.shazam.com/song/1804573159/yajuandu" target="_blank" rel="noopener noreferrer">Shazamで見る</a>
+    </article>
+  </div>
+
+
+  <h2 id="timeline">年表</h2>
+  <ul class="timeline">
+    <li><time>2024年5月25日</time><br>モチモチ氏が「YAJU&amp;U」の元動画を投稿。</li>
+    <li><time>2025年3月27日</time><br>「ライララ」名義で「YAJU&amp;U」が各種音楽配信サービスで配信開始。</li>
+    <li><time>2026年1月6日</time><br>Genius Japanの2025年年間総合ソング・チャートで「YAJU&amp;U」が2位にランクイン。</li>
+    <li><time>2026年8月</time><br>「INMU KING」（やじゅまん / YAJU-MC）が公開。</li>
   </ul>
 
   <!-- ▼▼ 掲示板機能（スプレッドシート＋GAS共有・テキスト専用） ▼▼ -->
@@ -191,6 +268,8 @@
     </div>
   </section>
   <!-- ▲▲ 掲示板機能ここまで ▲▲ -->
+
+  <footer>野獣先輩まとめサイト（非公式ファンサイト）</footer>
 
   <script>
     (() => {
@@ -396,6 +475,29 @@
             else if (h12 === 11 && m === 45) msgEl.textContent = "こ↑こ↓";
             else msgEl.textContent = "";
           }
+          const box = document.getElementById("clock-box");
+          if (box) box.classList.toggle("flash", !!(msgEl && msgEl.textContent));
+          const until = (h, min, sec) => {
+            const t = new Date(now); t.setHours(h, min, sec, 0);
+            if (t <= now) t.setDate(t.getDate() + 1);
+            const diff = Math.floor((t - now) / 1000);
+            const hh = Math.floor(diff / 3600), mm = Math.floor(diff % 3600 / 60), ss = diff % 60;
+            return (hh ? hh + "時間" : "") + mm + "分" + ss + "秒";
+          };
+          const nextOf = (times) => times.map(([h, min, sec]) => {
+            const t = new Date(now); t.setHours(h, min, sec, 0);
+            if (t <= now) t.setDate(t.getDate() + 1);
+            return t;
+          }).sort((a, b) => a - b)[0];
+          const fmt = (t) => {
+            const diff = Math.floor((t - now) / 1000);
+            const hh = Math.floor(diff / 3600), mm = Math.floor(diff % 3600 / 60), ss = diff % 60;
+            return (hh ? hh + "時間" : "") + mm + "分" + ss + "秒";
+          };
+          const cd1 = document.getElementById("countdown-114514");
+          if (cd1) cd1.textContent = "11:45:14まであと " + fmt(nextOf([[11,45,14],[23,45,14]]));
+          const cd2 = document.getElementById("countdown-810");
+          if (cd2) cd2.textContent = "8:10まであと " + fmt(nextOf([[8,10,0],[20,10,0]]));
         };
 
         render();
@@ -407,6 +509,120 @@
       } else {
         startClock();
       }
+    })();
+  </script>
+
+  <script>
+    (() => {
+      const phrases = [
+        { text: "ブッチッパ！", desc: "勢いよく飛び出す場面や、ゲームで一気に押し切るときの掛け声として使われます。", cat: "煽り" },
+        { text: "いいよ！来いよ！", desc: "誘いを受けるときや、対戦相手を煽るときの定番ツッコミです。", cat: "煽り" },
+        { text: "やりますねぇ！", desc: "うまいプレイや意外な行動を褒めるときに使いやすい一言です。", cat: "褒め" },
+        { text: "こ↑こ↓", desc: "場所やタイミングを指し示すときに独特の抑揚で引用されるフレーズです。", cat: "日常" },
+        { text: "まずうちさぁ、屋上……あんだけど、焼いてかない？", desc: "日常の誘い文句のパロディとして、雑談の場面でよく使われます。", cat: "日常" },
+        { text: "おまたせ！", desc: "配信の開始や合流した瞬間のあいさつ代わりに使われる短い一言です。", cat: "挨拶" },
+        { text: "そうだよ（便乗）", desc: "誰かの意見に軽く乗っかりたいときの相づちとして広まっています。", cat: "日常" }
+      ];
+      const copyText = async (text, btn) => {
+        try { await navigator.clipboard.writeText(text); }
+        catch {
+          const ta = document.createElement("textarea");
+          ta.value = text; document.body.appendChild(ta); ta.select();
+          document.execCommand("copy"); ta.remove();
+        }
+        if (btn) { const o = btn.textContent; btn.textContent = "コピーしました！"; setTimeout(() => btn.textContent = o, 1500); }
+      };
+
+      // 名言ガチャ
+      let current = null;
+      const resultEl = document.getElementById("gacha-result");
+      const descEl = document.getElementById("gacha-desc");
+      const shareEl = document.getElementById("gacha-share");
+      document.getElementById("gacha-btn").addEventListener("click", () => {
+        let next;
+        do { next = phrases[Math.floor(Math.random() * phrases.length)]; } while (phrases.length > 1 && next === current);
+        current = next;
+        resultEl.textContent = "「" + current.text + "」";
+        descEl.textContent = current.desc;
+        shareEl.href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent("名言ガチャで「" + current.text + "」を引いた！");
+      });
+      document.getElementById("gacha-copy").addEventListener("click", (e) => {
+        if (current) copyText(current.text, e.currentTarget);
+      });
+
+      // 名言集: カテゴリ表示・コピーボタン・検索・絞り込み
+      const items = [...document.querySelectorAll("#phrase-list li")];
+      items.forEach((li, i) => {
+        const cat = document.createElement("span");
+        cat.className = "phrase-cat"; cat.textContent = li.dataset.category + "系";
+        li.querySelector("strong").after(cat);
+        const btn = document.createElement("button");
+        btn.type = "button"; btn.className = "btn"; btn.textContent = "コピー";
+        btn.addEventListener("click", () => copyText(phrases[i].text, btn));
+        li.appendChild(btn);
+      });
+      let filter = "all";
+      const applyFilter = () => {
+        const q = document.getElementById("phrase-search").value.trim();
+        items.forEach((li) => {
+          const okCat = filter === "all" || li.dataset.category === filter;
+          const okQ = !q || li.textContent.includes(q);
+          li.style.display = okCat && okQ ? "" : "none";
+        });
+      };
+      document.getElementById("phrase-search").addEventListener("input", applyFilter);
+      document.querySelectorAll("[data-filter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          filter = btn.dataset.filter;
+          document.querySelectorAll("[data-filter]").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+          applyFilter();
+        });
+      });
+
+      // 名言クイズ
+      const quizBody = document.getElementById("quiz-body");
+      const quizChoices = document.getElementById("quiz-choices");
+      const quizStart = document.getElementById("quiz-start");
+      let quiz = [], qIndex = 0, score = 0;
+      const shuffle = (a) => a.map((v) => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(([, v]) => v);
+      const showQuestion = () => {
+        if (qIndex >= quiz.length) {
+          const rank = score === 5 ? "野獣先輩" : score >= 4 ? "先輩" : score >= 2 ? "後輩" : "新人";
+          quizBody.textContent = "結果：" + score + " / " + quiz.length + " 正解！ランクは「" + rank + "」です。";
+          quizChoices.innerHTML = "";
+          quizStart.textContent = "もう一度挑戦";
+          quizStart.style.display = "";
+          return;
+        }
+        const q = quiz[qIndex];
+        quizBody.textContent = "第" + (qIndex + 1) + "問：「" + q.text + "」はどんな場面で使う？";
+        quizChoices.innerHTML = "";
+        q.choices.forEach((choice) => {
+          const btn = document.createElement("button");
+          btn.type = "button"; btn.className = "btn"; btn.textContent = choice;
+          btn.addEventListener("click", () => {
+            const correct = choice === q.desc;
+            if (correct) score++;
+            quizBody.textContent = (correct ? "正解！やりますねぇ！" : "残念…正解は「" + q.desc + "」でした。");
+            quizChoices.innerHTML = "";
+            const nextBtn = document.createElement("button");
+            nextBtn.type = "button"; nextBtn.className = "btn btn-primary";
+            nextBtn.textContent = qIndex + 1 >= quiz.length ? "結果を見る" : "次の問題へ";
+            nextBtn.addEventListener("click", () => { qIndex++; showQuestion(); });
+            quizChoices.appendChild(nextBtn);
+          });
+          quizChoices.appendChild(btn);
+        });
+      };
+      quizStart.addEventListener("click", () => {
+        quiz = shuffle(phrases).slice(0, 5).map((p) => ({
+          ...p,
+          choices: shuffle([p.desc, ...shuffle(phrases.filter((x) => x !== p)).slice(0, 2).map((x) => x.desc)])
+        }));
+        qIndex = 0; score = 0;
+        quizStart.style.display = "none";
+        showQuestion();
+      });
     })();
   </script>
 </body>
