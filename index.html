@@ -157,6 +157,8 @@
     <a href="#quiz">クイズ</a>
     <a href="#music">楽曲</a>
     <a href="#timeline">年表</a>
+    <a href="#glossary">用語集</a>
+    <a href="#updates">更新履歴</a>
     <a href="#bbs-root">掲示板</a>
   </nav>
 
@@ -166,6 +168,16 @@
     <div class="clock-countdown" id="countdown-114514"></div>
     <div class="clock-countdown" id="countdown-810"></div>
   </section>
+
+  <h2 id="daily">今日の名言</h2>
+  <div class="gacha-box">
+    <div id="daily-result"></div>
+    <div id="daily-desc"></div>
+    <div class="gacha-actions">
+      <button type="button" class="btn" id="daily-copy">コピー</button>
+      <a class="btn" id="daily-share" href="https://twitter.com/intent/tweet" target="_blank" rel="noopener noreferrer">Xでシェア</a>
+    </div>
+  </div>
 
   <h2 id="gacha">名言ガチャ</h2>
   <div class="gacha-box">
@@ -186,8 +198,10 @@
     <button type="button" class="btn" data-filter="褒め" aria-pressed="false">褒め系</button>
     <button type="button" class="btn" data-filter="挨拶" aria-pressed="false">挨拶系</button>
     <button type="button" class="btn" data-filter="日常" aria-pressed="false">日常系</button>
+    <button type="button" class="btn" data-filter="fav" aria-pressed="false">お気に入り</button>
   </div>
   <p id="phrase-count" aria-live="polite"></p>
+  <p id="fav-rate"></p>
   <div id="phrase-none" style="display:none;">
     <p>該当するフレーズがありません。</p>
     <button type="button" class="btn" id="phrase-reset">検索をリセット</button>
@@ -220,6 +234,66 @@
     <li data-category="日常">
       <strong>「そうだよ（便乗）」</strong>
       <p>誰かの意見に軽く乗っかりたいときの相づちとして広まっています。</p>
+    </li>
+    <li data-category="挨拶">
+      <strong>「入って、どうぞ」</strong>
+      <p>人を部屋や配信に招き入れるときの丁寧な一言です。</p>
+    </li>
+    <li data-category="煽り">
+      <strong>「悔い改めて」</strong>
+      <p>何かを戒めたり、反省を促したりするときに使います。</p>
+    </li>
+    <li data-category="日常">
+      <strong>「ま、多少はね？」</strong>
+      <p>多少のことは許容しよう、という軽い相づちです。</p>
+    </li>
+    <li data-category="日常">
+      <strong>「これもうわかんねぇな」</strong>
+      <p>予測や相手の意図が全く読めないときに使います。</p>
+    </li>
+    <li data-category="煽り">
+      <strong>「暴れんなよ…暴れんなよ…」</strong>
+      <p>暴れている相手を制止したいときに繰り返して使います。</p>
+    </li>
+    <li data-category="日常">
+      <strong>「お前のことが好きだったんだよ！」</strong>
+      <p>ストレートな告白のパロディとして使われる一言です。</p>
+    </li>
+    <li data-category="日常">
+      <strong>「ファッ！？」</strong>
+      <p>想定外の出来事に驚いたときの短い反応です。</p>
+    </li>
+    <li data-category="日常">
+      <strong>「ぬわああん疲れたもおおおおおおん」</strong>
+      <p>疲れたときの定番の嘆きです。</p>
+    </li>
+    <li data-category="日常">
+      <strong>「はっきりわかんだね」</strong>
+      <p>確信しているときに断言する一言です。</p>
+    </li>
+    <li data-category="挨拶">
+      <strong>「じゃけん夜行きましょうね～」</strong>
+      <p>何かをする予定を立てるときの誘い文句です。</p>
+    </li>
+    <li data-category="煽り">
+      <strong>「見とけよ見とけよ～」</strong>
+      <p>これから見せ場が来るぞ、と予告するときに使います。</p>
+    </li>
+    <li data-category="煽り">
+      <strong>「ホラホラホラホラ」</strong>
+      <p>相手に何かを強いたり急かしたりするときに使います。</p>
+    </li>
+    <li data-category="褒め">
+      <strong>「王道を征く」</strong>
+      <p>堂々と王道を行く姿勢を表す、格好いい言い回しです。</p>
+    </li>
+    <li data-category="褒め">
+      <strong>「あーソレいいよ」</strong>
+      <p>賛辞を贈るときの軽い肯定です。</p>
+    </li>
+    <li data-category="挨拶">
+      <strong>「おかのした」</strong>
+      <p>仕事を任されたときの了解の返事です。</p>
     </li>
   </ul>
 
@@ -255,6 +329,38 @@
     <li><time>2026年8月</time><br>「INMU KING」（やじゅまん / YAJU-MC）が公開。</li>
   </ul>
 
+  <h2 id="glossary">用語集・関連リンク</h2>
+  <dl>
+    <dt><strong>114514</strong></dt>
+    <dd>「いいよ、来いよ！」の語呂合わせ。11時45分14秒も定番の時刻です。</dd>
+    <dt><strong>810</strong></dt>
+    <dd>「や（8）じゅう（10）」で野獣の語呂合わせ。8月10日や8時10分に使われます。</dd>
+    <dt><strong>1919</strong></dt>
+    <dd>「イクイク」の語呂合わせとして使われる数字です。</dd>
+    <dt><strong>931</strong></dt>
+    <dd>「くさい」の語呂合わせとして使われる数字です。</dd>
+    <dt><strong>YJSNPI</strong></dt>
+    <dd>野獣先輩を子音で表した表記です。</dd>
+    <dt><strong>TDN</strong></dt>
+    <dd>田所を子音で表した表記で、淫夢関連の人物表記に使われます。</dd>
+    <dt><strong>真夏の夜の淫夢</strong></dt>
+    <dd>野獣先輩が登場する作品で、数々の語録の元ネタです。</dd>
+    <dt><strong>淫夢語録</strong></dt>
+    <dd>作品由来のフレーズを集めた呼び方です。このサイトの名言集もその一種です。</dd>
+  </dl>
+  <p>関連リンク：
+    <a href="https://dic.nicovideo.jp/t/a/%E9%87%8E%E7%8D%A3%E5%85%88%E8%BC%A9" target="_blank" rel="noopener noreferrer">ニコニコ大百科「野獣先輩」</a> /
+    <a href="https://dic.pixiv.net/a/%E9%87%8E%E7%8D%A3%E5%85%88%E8%BC%A9" target="_blank" rel="noopener noreferrer">ピクシブ百科事典「野獣先輩」</a>
+  </p>
+
+  <h2 id="updates">更新履歴</h2>
+  <ul>
+    <li><time>2026年12月28日</time> 今日の名言、お気に入り保存、用語集、更新履歴を追加。名言を15件追加し、掲示板に検索・新着バッジ・&gt;&gt;アンカーを追加。</li>
+    <li><time>2026年12月28日</time> 検索の該当なし表示、Xシェア改善、SEOメタ情報、掲示板スレッドURL対応を追加。</li>
+    <li><time>2026年12月28日</time> 名言ガチャ、名言クイズ、楽曲、年表、カウントダウンを追加し、デザインをシンプル化。</li>
+    <li><time>2026年12月28日</time> 掲示板のタイトル・作成者表示の不具合を修正。</li>
+  </ul>
+
   <!-- ▼▼ 掲示板機能（スプレッドシート＋GAS共有・テキスト専用） ▼▼ -->
   <section id="bbs-root" class="bbs-wrap">
     <h2>掲示板</h2>
@@ -265,6 +371,7 @@
         <input type="text" id="bbs-thread-author" placeholder="名前（任意）" maxlength="20">
         <button type="submit">スレッド作成</button>
       </form>
+      <input type="search" id="bbs-search" placeholder="スレッドを検索" aria-label="スレッドを検索">
       <div id="bbs-thread-list" class="bbs-list"></div>
     </div>
 
@@ -358,14 +465,17 @@
       }
 
       function renderThreads() {
-        if (!threads.length) {
-          threadListEl.innerHTML = '<div class="bbs-empty">まだスレッドがありません。上から作成してください。</div>';
+        const q = (document.getElementById("bbs-search")?.value || "").trim();
+        const visible = threads.filter((t) => !q || t.title.includes(q) || (t.author || "").includes(q));
+        if (!visible.length) {
+          threadListEl.innerHTML = '<div class="bbs-empty">' + (threads.length ? "該当するスレッドがありません。" : "まだスレッドがありません。上から作成してください。") + '</div>';
           return;
         }
-        threadListEl.innerHTML = threads.map((t) => `
+        const isNew = (t) => Date.now() - new Date(t.created_at).getTime() < 24 * 60 * 60 * 1000;
+        threadListEl.innerHTML = visible.map((t) => `
           <div class="bbs-item">
             <button type="button" class="bbs-item-btn" data-id="${escapeText(t.id)}">
-              ${escapeText(t.title)}（${t.posts.length}件）
+              ${escapeText(t.title)}（${t.posts.length}件）${isNew(t) ? " [新着]" : ""}
             </button>
             <div class="bbs-meta">作成者: ${escapeText(t.author || "名無し")} / ${formatDate(t.created_at)}</div>
           </div>
@@ -398,12 +508,27 @@
             postListEl.innerHTML = '<div class="bbs-empty">まだ書き込みがありません。</div>';
             return;
           }
+          const bodyHtml = (body) => escapeText(body).replace(/&gt;&gt;(\d+)/g, '<a href="#" class="bbs-anchor" data-num="$1">&gt;&gt;$1</a>');
           postListEl.innerHTML = posts.map((p, idx) => `
-            <div class="bbs-item">
-              <div class="bbs-meta">${idx + 1}: ${escapeText(p.author || "名無し")} / ${formatDate(p.created_at)}</div>
-              <div class="bbs-body">${escapeText(p.body)}</div>
+            <div class="bbs-item" id="bbs-post-${idx + 1}">
+              <div class="bbs-meta"><button type="button" class="bbs-num" data-num="${idx + 1}">${idx + 1}</button>: ${escapeText(p.author || "名無し")} / ${formatDate(p.created_at)}</div>
+              <div class="bbs-body">${bodyHtml(p.body)}</div>
             </div>
           `).join("");
+          postListEl.querySelectorAll(".bbs-anchor").forEach((a) => {
+            a.addEventListener("click", (e) => {
+              e.preventDefault();
+              const target = document.getElementById("bbs-post-" + a.dataset.num);
+              if (target) { target.scrollIntoView({ behavior: "smooth", block: "center" }); target.style.background = "#fff8e1"; setTimeout(() => target.style.background = "", 1500); }
+            });
+          });
+          postListEl.querySelectorAll(".bbs-num").forEach((b) => {
+            b.addEventListener("click", () => {
+              const ta = document.getElementById("bbs-post-body");
+              ta.value = ">>" + b.dataset.num + "\n" + ta.value;
+              ta.focus();
+            });
+          });
         } catch {
           postListEl.innerHTML = '<div class="bbs-empty">書き込みの読み込みに失敗しました。</div>';
         }
@@ -482,6 +607,7 @@
         }
       });
 
+      document.getElementById("bbs-search").addEventListener("input", renderThreads);
       loadThreads();
     })();
   </script>
@@ -557,7 +683,22 @@
         { text: "こ↑こ↓", desc: "場所やタイミングを指し示すときに独特の抑揚で引用されるフレーズです。", cat: "日常" },
         { text: "まずうちさぁ、屋上……あんだけど、焼いてかない？", desc: "日常の誘い文句のパロディとして、雑談の場面でよく使われます。", cat: "日常" },
         { text: "おまたせ！", desc: "配信の開始や合流した瞬間のあいさつ代わりに使われる短い一言です。", cat: "挨拶" },
-        { text: "そうだよ（便乗）", desc: "誰かの意見に軽く乗っかりたいときの相づちとして広まっています。", cat: "日常" }
+        { text: "そうだよ（便乗）", desc: "誰かの意見に軽く乗っかりたいときの相づちとして広まっています。", cat: "日常" },
+        { text: "入って、どうぞ", desc: "人を部屋や配信に招き入れるときの丁寧な一言です。", cat: "挨拶" },
+        { text: "悔い改めて", desc: "何かを戒めたり、反省を促したりするときに使います。", cat: "煽り" },
+        { text: "ま、多少はね？", desc: "多少のことは許容しよう、という軽い相づちです。", cat: "日常" },
+        { text: "これもうわかんねぇな", desc: "予測や相手の意図が全く読めないときに使います。", cat: "日常" },
+        { text: "暴れんなよ…暴れんなよ…", desc: "暴れている相手を制止したいときに繰り返して使います。", cat: "煽り" },
+        { text: "お前のことが好きだったんだよ！", desc: "ストレートな告白のパロディとして使われる一言です。", cat: "日常" },
+        { text: "ファッ！？", desc: "想定外の出来事に驚いたときの短い反応です。", cat: "日常" },
+        { text: "ぬわああん疲れたもおおおおおおん", desc: "疲れたときの定番の嘆きです。", cat: "日常" },
+        { text: "はっきりわかんだね", desc: "確信しているときに断言する一言です。", cat: "日常" },
+        { text: "じゃけん夜行きましょうね～", desc: "何かをする予定を立てるときの誘い文句です。", cat: "挨拶" },
+        { text: "見とけよ見とけよ～", desc: "これから見せ場が来るぞ、と予告するときに使います。", cat: "煽り" },
+        { text: "ホラホラホラホラ", desc: "相手に何かを強いたり急かしたりするときに使います。", cat: "煽り" },
+        { text: "王道を征く", desc: "堂々と王道を行く姿勢を表す、格好いい言い回しです。", cat: "褒め" },
+        { text: "あーソレいいよ", desc: "賛辞を贈るときの軽い肯定です。", cat: "褒め" },
+        { text: "おかのした", desc: "仕事を任されたときの了解の返事です。", cat: "挨拶" }
       ];
       const copyText = async (text, btn) => {
         try { await navigator.clipboard.writeText(text); }
@@ -568,6 +709,15 @@
         }
         if (btn) { const o = btn.textContent; btn.textContent = "コピーしました！"; setTimeout(() => btn.textContent = o, 1500); }
       };
+
+      // 今日の名言（日付で決まるので全員同じ）
+      const today = new Date();
+      const seed = today.getFullYear() * 372 + (today.getMonth() + 1) * 31 + today.getDate();
+      const daily = phrases[seed % phrases.length];
+      document.getElementById("daily-result").textContent = "「" + daily.text + "」";
+      document.getElementById("daily-desc").textContent = daily.desc;
+      document.getElementById("daily-copy").addEventListener("click", (e) => copyText(daily.text, e.currentTarget));
+      document.getElementById("daily-share").href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent("今日の名言は「" + daily.text + "」") + "&url=" + encodeURIComponent("https://yaju2026.github.io/github.io/") + "&hashtags=" + encodeURIComponent("野獣先輩");
 
       // 名言ガチャ
       let current = null;
@@ -588,6 +738,12 @@
 
       // 名言集: カテゴリ表示・コピーボタン・検索・絞り込み
       const items = [...document.querySelectorAll("#phrase-list li")];
+      let favorites = [];
+      try { favorites = JSON.parse(localStorage.getItem("yaju-favorites") || "[]"); } catch { favorites = []; }
+      const favRateEl = document.getElementById("fav-rate");
+      const updateFavRate = () => {
+        favRateEl.textContent = "お気に入り " + favorites.length + " / " + phrases.length + " 件（コレクション率 " + Math.round(favorites.length / phrases.length * 100) + "%）";
+      };
       items.forEach((li, i) => {
         const cat = document.createElement("span");
         cat.className = "phrase-cat"; cat.textContent = li.dataset.category + "系";
@@ -596,13 +752,26 @@
         btn.type = "button"; btn.className = "btn"; btn.textContent = "コピー";
         btn.addEventListener("click", () => copyText(phrases[i].text, btn));
         li.appendChild(btn);
+        const favBtn = document.createElement("button");
+        favBtn.type = "button"; favBtn.className = "btn";
+        const renderFav = () => { favBtn.textContent = favorites.includes(phrases[i].text) ? "★ お気に入り" : "☆ お気に入り"; };
+        renderFav();
+        favBtn.addEventListener("click", () => {
+          favorites = favorites.includes(phrases[i].text)
+            ? favorites.filter((t) => t !== phrases[i].text)
+            : [...favorites, phrases[i].text];
+          try { localStorage.setItem("yaju-favorites", JSON.stringify(favorites)); } catch {}
+          renderFav(); updateFavRate(); applyFilter();
+        });
+        li.appendChild(favBtn);
       });
+      updateFavRate();
       let filter = "all";
       const applyFilter = () => {
         const q = document.getElementById("phrase-search").value.trim();
         let shown = 0;
-        items.forEach((li) => {
-          const okCat = filter === "all" || li.dataset.category === filter;
+        items.forEach((li, i) => {
+          const okCat = filter === "all" || (filter === "fav" ? favorites.includes(phrases[i].text) : li.dataset.category === filter);
           const okQ = !q || li.textContent.includes(q);
           li.style.display = okCat && okQ ? "" : "none";
           if (okCat && okQ) shown++;
