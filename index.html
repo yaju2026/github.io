@@ -183,6 +183,11 @@
     <div id="clock-message"></div>
     <div class="clock-countdown" id="countdown-114514"></div>
     <div class="clock-countdown" id="countdown-810"></div>
+    <div style="margin-top:16px;">
+      <div><strong>野獣ランナー</strong>（スペースキー / クリック / タップでジャンプ、↓でしゃがむ）</div>
+      <canvas id="dino-canvas" width="640" height="150" style="width:100%;max-width:640px;border:1px solid #999;background:#fff;touch-action:manipulation;"></canvas>
+      <div id="dino-info">クリックしてスタート。100点ごとに淫夢ファミリーが登場します。</div>
+    </div>
   </section>
 
   <h2 id="daily">今日の名言</h2>
@@ -979,6 +984,117 @@
         backTop.style.display = window.scrollY > 600 ? "" : "none";
       });
       backTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+    })();
+  </script>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById("dino-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const info = document.getElementById("dino-info");
+      const characters = ["野獣先輩", "木村（KMR）", "遠野", "TDN", "DB", "HTN", "TNOK", "DRVS（黒いの）", "NSOK", "SBR（白いの）", "GO", "マジメ君", "MUR（大先輩）", "野獣大先輩", "野獣父", "野獣母", "野獣兄", "淫夢くん", "クルルァ", "観葉植物くん", "セミ兄貴", "ブレーカー兄貴", "KBTIT", "平野源五郎"];
+      let running = false, gameOver = false;
+      let score = 0, speed = 5, frame = 0, milestone = 0;
+      let playerY = 0, vy = 0, ducking = false;
+      let obstacles = [], banner = "", bannerUntil = 0;
+      const groundY = 125;
+      let best = 0;
+      try { best = Number(localStorage.getItem("yaju-dino-best") || 0); } catch {}
+
+      const reset = () => {
+        score = 0; speed = 5; frame = 0; milestone = 0;
+        playerY = 0; vy = 0; obstacles = []; banner = "";
+        gameOver = false;
+      };
+      const jump = () => {
+        if (!running) { reset(); running = true; info.textContent = "ジャンプでサボテンを避けよう。"; return; }
+        if (playerY === 0) vy = -11;
+      };
+      canvas.addEventListener("pointerdown", (e) => { e.preventDefault(); jump(); });
+      document.addEventListener("keydown", (e) => {
+        if (e.code === "Space" && document.activeElement === canvas) { e.preventDefault(); jump(); }
+        if (e.code === "ArrowDown") ducking = true;
+      });
+      document.addEventListener("keyup", (e) => { if (e.code === "ArrowDown") ducking = false; });
+      canvas.tabIndex = 0;
+
+      const drawPlayer = () => {
+        const x = 50, h = ducking && playerY === 0 ? 18 : 34, w = ducking && playerY === 0 ? 40 : 26;
+        const y = groundY - h - playerY;
+        ctx.fillStyle = "#333";
+        ctx.fillRect(x, y, w, h); // 体
+        ctx.fillRect(x + w - 4, y - 10, 16, 14); // 頭
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(x + w + 6, y - 6, 4, 4); // 目
+        ctx.fillStyle = "#333";
+        const leg = Math.floor(frame / 6) % 2;
+        if (playerY === 0) {
+          ctx.fillRect(x + 3, groundY, 6, leg ? 8 : 4);
+          ctx.fillRect(x + w - 9, groundY, 6, leg ? 4 : 8);
+        }
+      };
+      const draw = () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.strokeStyle = "#333";
+        ctx.beginPath(); ctx.moveTo(0, groundY + 8); ctx.lineTo(canvas.width, groundY + 8); ctx.stroke();
+        ctx.fillStyle = "#333";
+        ctx.font = "bold 16px sans-serif";
+        ctx.fillText("SCORE " + String(Math.floor(score)).padStart(5, "0") + "  BEST " + String(best).padStart(5, "0"), 430, 24);
+        if (banner && frame < bannerUntil) {
+          ctx.font = "bold 20px sans-serif";
+          ctx.fillText(banner, 150, 45);
+        }
+        obstacles.forEach((o) => {
+          ctx.fillStyle = "#2e7d32";
+          ctx.fillRect(o.x, groundY + 8 - o.h, o.w, o.h);
+          ctx.fillRect(o.x - 6, groundY + 8 - o.h + 10, 6, 14);
+          ctx.fillRect(o.x + o.w, groundY + 8 - o.h + 16, 6, 12);
+        });
+        drawPlayer();
+        if (!running) {
+          ctx.fillStyle = "#333";
+          ctx.font = "bold 18px sans-serif";
+          ctx.fillText(gameOver ? "GAME OVER - クリックで再スタート" : "クリック / スペースでスタート", 170, 75);
+        }
+      };
+      const tick = () => {
+        frame++;
+        if (running) {
+          score += 0.15;
+          speed = 5 + Math.floor(score / 100) * 0.7;
+          const m = Math.floor(score / 100);
+          if (m > milestone) {
+            milestone = m;
+            const name = characters[(m - 1) % characters.length];
+            banner = m * 100 + "点！ " + name + " 登場！";
+            bannerUntil = frame + 180;
+            info.textContent = banner;
+          }
+          if (playerY > 0 || vy !== 0) {
+            playerY -= vy; vy += 0.6;
+            if (playerY <= 0) { playerY = 0; vy = 0; }
+          }
+          if (frame % Math.max(55, 95 - Math.floor(score / 100) * 5) === 0 && Math.random() < 0.85) {
+            obstacles.push({ x: canvas.width + 20, w: 14 + Math.random() * 10, h: 28 + Math.random() * 22 });
+          }
+          obstacles.forEach((o) => o.x -= speed);
+          obstacles = obstacles.filter((o) => o.x > -40);
+          const px = 50, pw = ducking && playerY === 0 ? 40 : 26, ph = ducking && playerY === 0 ? 18 : 34;
+          const py = groundY - ph - playerY;
+          const hit = obstacles.some((o) => px + pw > o.x && px < o.x + o.w && py + ph > groundY + 8 - o.h);
+          if (hit) {
+            running = false; gameOver = true;
+            const finalScore = Math.floor(score);
+            if (finalScore > best) { best = finalScore; try { localStorage.setItem("yaju-dino-best", String(best)); } catch {} }
+            info.textContent = "ゲームオーバー。スコア " + finalScore + " 点（ベスト " + best + " 点）";
+          }
+        }
+        draw();
+        requestAnimationFrame(tick);
+      };
+      draw();
+      requestAnimationFrame(tick);
     })();
   </script>
 </body>
