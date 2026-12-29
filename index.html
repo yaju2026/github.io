@@ -367,6 +367,46 @@
       <strong>「たまげたなぁ」</strong>
       <p>驚いたときの素朴な感嘆です。</p>
     </li>
+    <li data-category="日常">
+      <strong>「腹減ったなぁ」</strong>
+      <p>お腹が空いたときの素直な一言です。</p>
+    </li>
+    <li data-category="褒め">
+      <strong>「すげぇなぁ」</strong>
+      <p>感心したときに使う褒め言葉です。</p>
+    </li>
+    <li data-category="挨拶">
+      <strong>「おはようございます」</strong>
+      <p>朝の挨拶として使われます。</p>
+    </li>
+    <li data-category="日常">
+      <strong>「眠いなぁ」</strong>
+      <p>眠気を訴えるときの一言です。</p>
+    </li>
+    <li data-category="煽り">
+      <strong>「なんだぁ？」</strong>
+      <p>相手に問い詰めるときの一言です。</p>
+    </li>
+    <li data-category="褒め">
+      <strong>「やるじゃん」</strong>
+      <p>相手の実力を認めるときに使います。</p>
+    </li>
+    <li data-category="日常">
+      <strong>「暑いなぁ」</strong>
+      <p>暑さを訴えるときの一言です。</p>
+    </li>
+    <li data-category="挨拶">
+      <strong>「お疲れ様です」</strong>
+      <p>労いの挨拶として使われます。</p>
+    </li>
+    <li data-category="日常">
+      <strong>「寒いなぁ」</strong>
+      <p>寒さを訴えるときの一言です。</p>
+    </li>
+    <li data-category="褒め">
+      <strong>「いいねぇ」</strong>
+      <p>気に入ったときに使う褒め言葉です。</p>
+    </li>
   </ul>
   <p><button type="button" class="btn" id="phrase-toggle">もっと表示</button></p>
 
@@ -927,7 +967,17 @@
         { text: "そんなことよりおうどん食べたい", desc: "話を切り替えて食事に誘うときの一言です。", cat: "日常" },
         { text: "ビール！ビール！", desc: "飲み物を催促するときの掛け声です。", cat: "日常" },
         { text: "見てる？見てる？", desc: "相手が注目しているか確認するときに使います。", cat: "日常" },
-        { text: "たまげたなぁ", desc: "驚いたときの素朴な感嘆です。", cat: "日常" }
+        { text: "たまげたなぁ", desc: "驚いたときの素朴な感嘆です。", cat: "日常" },
+        { text: "腹減ったなぁ", desc: "お腹が空いたときの素直な一言です。", cat: "日常" },
+        { text: "すげぇなぁ", desc: "感心したときに使う褒め言葉です。", cat: "褒め" },
+        { text: "おはようございます", desc: "朝の挨拶として使われます。", cat: "挨拶" },
+        { text: "眠いなぁ", desc: "眠気を訴えるときの一言です。", cat: "日常" },
+        { text: "なんだぁ？", desc: "相手に問い詰めるときの一言です。", cat: "煽り" },
+        { text: "やるじゃん", desc: "相手の実力を認めるときに使います。", cat: "褒め" },
+        { text: "暑いなぁ", desc: "暑さを訴えるときの一言です。", cat: "日常" },
+        { text: "お疲れ様です", desc: "労いの挨拶として使われます。", cat: "挨拶" },
+        { text: "寒いなぁ", desc: "寒さを訴えるときの一言です。", cat: "日常" },
+        { text: "いいねぇ", desc: "気に入ったときに使う褒め言葉です。", cat: "褒め" }
       ];
       const copyText = async (text, btn) => {
         try { await navigator.clipboard.writeText(text); }
